@@ -2,13 +2,21 @@
   "extends": "./tsconfig.base.json",
   "files": [],
   "references": [
-    { "path": "./apps/api" },
+__IF_WEB__
     { "path": "./apps/web" },
+__ENDIF_WEB__
+__IF_MOBILE__
     { "path": "./apps/mobile" },
+__ENDIF_MOBILE__
+    { "path": "./apps/api" },
     { "path": "./packages/db" },
-    { "path": "./packages/shared" },
     { "path": "./packages/ui" },
+__IF_AUTH__
     { "path": "./packages/auth" },
-    { "path": "./packages/cloud" }
+__ENDIF_AUTH__
+__IF_CLOUD__
+    { "path": "./packages/cloud" },
+__ENDIF_CLOUD__
+    { "path": "./packages/shared" }
   ]
 }

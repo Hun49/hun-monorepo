@@ -17,8 +17,11 @@
     "@better-auth/drizzle-adapter": "^1.7.28",
     "@better-auth/expo": "^1.7.28",
     "@repo/db": "workspace:*",
-    "better-auth": "^1.7.28",
+    "better-auth": "^1.7.28"
+__IF_TELEGRAM__
+    ,
     "better-auth-telegram": "^3.2.2"
+__ENDIF_TELEGRAM__
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261125.1",

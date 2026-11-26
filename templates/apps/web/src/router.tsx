@@ -1,10 +1,17 @@
+__IF_AUTH__
 import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
+__ENDIF_AUTH__
+__IF_NOT_AUTH__
+import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+__ENDIF_NOT_AUTH__
 import { AppShell } from "./components/AppShell.js";
 import { Home } from "./features/home/Home.js";
+__IF_AUTH__
 import { SignInPage } from "./features/auth/SignInPage.js";
 import { SignUpPage } from "./features/auth/SignUpPage.js";
 import { UsersPage } from "./features/users/UsersPage.js";
 import { authClient } from "./lib/auth-client.js";
+__ENDIF_AUTH__
 
 const rootRoute = createRootRoute({
   component: AppShell,
@@ -19,6 +26,7 @@ const rootRoute = createRootRoute({
 });
 
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: Home });
+__IF_AUTH__
 const signInRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/sign-in",
@@ -38,8 +46,16 @@ const usersRoute = createRoute({
     if (data === null) throw redirect({ to: "/sign-in" });
   },
 });
+__ENDIF_AUTH__
 
-const routeTree = rootRoute.addChildren([indexRoute, signInRoute, signUpRoute, usersRoute]);
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+__IF_AUTH__
+  signInRoute,
+  signUpRoute,
+  usersRoute,
+__ENDIF_AUTH__
+]);
 
 export const router = createRouter({ routeTree });
 

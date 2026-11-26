@@ -1,5 +1,13 @@
-import { cancel, confirm, intro, isCancel, outro, text } from "@clack/prompts";
-import { CliError, normalizeProjectName, type Options, type ParsedArgs, toOptions } from "./options.js";
+import { cancel, confirm, intro, isCancel, multiselect, outro, select, text } from "@clack/prompts";
+import {
+  FEATURE_NAMES,
+  normalizeProjectName,
+  type Feature,
+  type Options,
+  type ParsedArgs,
+  type Target,
+  toOptions,
+} from "./options.js";
 
 function guard<T>(value: T | symbol, message = "Cancelled."): T {
   if (isCancel(value)) {
@@ -8,6 +16,18 @@ function guard<T>(value: T | symbol, message = "Cancelled."): T {
   }
   return value as T;
 }
+
+const FEATURE_LABELS: Record<Feature, string> = {
+  auth: "Better Auth (email/password + Expo)",
+  r2: "R2 file uploads",
+  kv: "KV cache",
+  queues: "Queues background jobs",
+  durable: "Durable Objects (SQLite)",
+  telegram: "Telegram login (needs auth)",
+  e2e: "Playwright browser tests",
+  security: "gitleaks + semgrep + audit",
+  deploy: "GitHub Actions deploy workflows",
+};
 
 export async function gatherOptions(parsed: ParsedArgs): Promise<Options> {
   intro("Hun monorepo — AI-native starter");
@@ -31,6 +51,33 @@ export async function gatherOptions(parsed: ParsedArgs): Promise<Options> {
   }
 
   const answers: Partial<Options> = { projectName };
+
+  if (parsed.target === undefined) {
+    answers.target = guard<Target>(
+      await select({
+        message: "What should this project include?",
+        options: [
+          { value: "both", label: "Both web + mobile (recommended)" },
+          { value: "web", label: "Web only" },
+          { value: "mobile", label: "Mobile only" },
+        ],
+        initialValue: "both",
+      }),
+    );
+  }
+
+  if (parsed.features === undefined) {
+    const chosen = guard<Feature[]>(
+      await multiselect({
+        message: "Which features do you want? (space to toggle, enter to confirm)",
+        options: FEATURE_NAMES.map((name) => ({ value: name, label: FEATURE_LABELS[name] })),
+        initialValues: [...FEATURE_NAMES],
+        required: false,
+      }),
+    );
+    answers.features = chosen as Feature[];
+  }
+
   if (!parsed.yes) {
     answers.install = guard<boolean>(
       await confirm({ message: "Install dependencies with pnpm?", initialValue: true }),
@@ -40,12 +87,7 @@ export async function gatherOptions(parsed: ParsedArgs): Promise<Options> {
     );
   }
 
-  outro(`Scaffolding ${projectName}…`);
-  return toOptions(parsed, answers);
-}
-
-export function assertOptions(options: Options): void {
-  if (!options.dryRun && !/^[a-z][a-z0-9-]*$/.test(options.projectName)) {
-    throw new CliError("Invalid project name.");
-  }
+  const options = toOptions(parsed, answers);
+  outro(`Scaffolding ${options.projectName} (${options.target})…`);
+  return options;
 }

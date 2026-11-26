@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Flags } from "./render.js";
 import type { Options } from "./options.js";
 import { copyTemplate, fileExists } from "./render.js";
 import { findUnresolvedTokens } from "./verify.js";
@@ -51,7 +52,61 @@ export async function scaffold(options: Options): Promise<ScaffoldResult> {
     YEAR: String(new Date().getFullYear()),
   };
 
-  const files = await copyTemplate(source, options.targetDir, tokens, { dryRun: options.dryRun });
+  const has = (feature: string): boolean => options.features.includes(feature as never);
+  const flags: Flags = {
+    WEB: options.target !== "mobile",
+    MOBILE: options.target !== "web",
+    AUTH: has("auth"),
+    R2: has("r2"),
+    KV: has("kv"),
+    QUEUES: has("queues"),
+    DURABLE: has("durable"),
+    TELEGRAM: has("telegram"),
+    E2E: has("e2e"),
+    SECURITY: has("security"),
+    DEPLOY: has("deploy"),
+    CLOUD: has("r2") || has("kv") || has("queues") || has("durable"),
+    KV_QUEUE: has("kv") || has("queues"),
+    CLOUD_ROUTE: has("kv") || has("queues") || has("durable"),
+    NOT_AUTH: !has("auth"),
+    NOT_TELEGRAM: !has("telegram"),
+  };
+
+  const skipPaths = new Set<string>();
+  if (!flags.WEB) skipPaths.add("apps/web");
+  if (!flags.MOBILE) skipPaths.add("apps/mobile");
+  if (!flags.AUTH) {
+    skipPaths.add("packages/auth");
+    skipPaths.add("apps/api/src/middleware/auth.ts");
+    skipPaths.add("apps/api/src/routes/users.ts");
+    skipPaths.add("apps/web/src/features/auth");
+    skipPaths.add("apps/web/src/features/users");
+    skipPaths.add("apps/web/src/lib/auth-client.ts");
+  }
+  if (!flags.R2) skipPaths.add("apps/api/src/routes/uploads.ts");
+  if (!flags.CLOUD) skipPaths.add("packages/cloud");
+  if (!flags.KV_QUEUE && !flags.DURABLE) skipPaths.add("apps/api/src/routes/cloud.ts");
+  if (!flags.E2E) {
+    skipPaths.add("apps/web/e2e");
+    skipPaths.add("apps/web/playwright.config.ts");
+  }
+  if (!flags.SECURITY) {
+    skipPaths.add("infra/security");
+    skipPaths.add(".github/workflows/security.yml");
+    skipPaths.add(".secretlintrc.json");
+  }
+  if (!flags.DEPLOY) skipPaths.add(".github/workflows/deploy.yml");
+
+  const files = await copyTemplate(source, options.targetDir, tokens, {
+    dryRun: options.dryRun,
+    flags,
+    shouldSkip: (path) => {
+      for (const skip of skipPaths) {
+        if (path === skip || path.startsWith(`${skip}/`)) return true;
+      }
+      return false;
+    },
+  });
 
   if (options.dryRun) {
     return { files, targetDir: options.targetDir };

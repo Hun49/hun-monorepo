@@ -30,13 +30,30 @@ npx create-hun-monorepo my-app
 
 ## Options
 
+Interactive prompts ask for the platform and features. CI/non-interactive usage:
+
 ```
+--both             web + mobile + API (default with --yes)
+--web              web + API only
+--mobile           mobile + API only
+--features=a,b     comma list from: auth, r2, kv, queues, durable,
+                   telegram, e2e, security, deploy
+                   (default: all; mobile forces auth; telegram needs auth)
+
 -y, --yes          accept all defaults, no prompts
 --skip-install     do not run pnpm install
 --no-git           do not initialize git or commit
 --skip-skills      do not install external skills
 --dry-run          list files that would be created
 -h, --help         show help
+```
+
+Examples:
+
+```bash
+npx create-hun-monorepo my-app --web --features=auth,r2,e2e
+npx create-hun-monorepo my-app --mobile --features=auth,durable,security
+npx create-hun-monorepo my-app --both --features=auth,kv,queues,deploy
 ```
 
 ## Generated project layout
@@ -71,7 +88,7 @@ node dist/cli.js demo --dry-run
 node dist/cli.js demo --yes --skip-install --skip-skills --no-git
 ```
 
-Templates live in `templates/`. Tokens such as `__PROJECT_NAME__` are substituted by `src/render.ts`.
+Templates live in `templates/`. Tokens such as `__PROJECT_NAME__` and conditional blocks (`__IF_AUTH__ ... __ENDIF_AUTH__`) are rendered by `src/render.ts`. Unselected folders are skipped by `src/scaffold.ts`.
 
 ## Publish
 

@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { normalizeProjectName, parseArgs } from "../src/options.js";
+import { normalizeProjectName, parseArgs, toOptions } from "../src/options.js";
 import { scaffold } from "../src/scaffold.js";
 import { findUnresolvedTokens } from "../src/verify.js";
 
@@ -36,6 +36,8 @@ describe("scaffold", () => {
         dryRun: false,
         yes: true,
         skills: false,
+        target: "both",
+        features: ["auth", "r2", "kv", "queues", "durable", "telegram", "e2e", "security", "deploy"],
       });
 
       expect(result.files).toContain("AGENTS.md");
@@ -52,6 +54,53 @@ describe("scaffold", () => {
       const vars = await readFile(join(targetDir, "apps", "api", ".dev.vars"), "utf8");
       expect(vars).toMatch(/^BETTER_AUTH_SECRET="[\w-]{40,}"$/m);
       expect(await readFile(join(targetDir, "packages/db/migrations/meta/_journal.json"), "utf8")).toContain("0000");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("applies platform and feature selection", async () => {
+    const root = await mkdtemp(join(tmpdir(), "hun-scaffold-"));
+    try {
+      const webOnly = await scaffold({
+        projectName: "web-only",
+        targetDir: join(root, "web-only"),
+        install: false,
+        git: false,
+        dryRun: false,
+        yes: true,
+        skills: false,
+        target: "web",
+        features: ["auth", "r2", "e2e", "security", "deploy"],
+      });
+      expect(webOnly.files.some((file) => file.startsWith("apps/mobile/"))).toBe(false);
+      expect(webOnly.files).toContain("packages/cloud/src/r2.ts");
+      expect(webOnly.files).not.toContain("apps/api/src/routes/cloud.ts");
+      expect(webOnly.files).toContain("packages/auth/src/index.ts");
+
+      const mobileOnly = await scaffold({
+        projectName: "mobile-only",
+        targetDir: join(root, "mobile-only"),
+        install: false,
+        git: false,
+        dryRun: false,
+        yes: true,
+        skills: false,
+        target: "mobile",
+        features: ["auth", "durable", "security"],
+      });
+      expect(mobileOnly.files.some((file) => file.startsWith("apps/web/"))).toBe(false);
+      expect(mobileOnly.files).toContain("apps/mobile/app/index.tsx");
+      expect(mobileOnly.files).not.toContain("apps/api/src/routes/uploads.ts");
+      expect(mobileOnly.files).toContain("apps/api/src/routes/cloud.ts");
+
+      const parsed = toOptions({
+        projectName: "forced",
+        target: "mobile",
+        features: ["durable"],
+      });
+      expect(parsed.features).toContain("auth");
+      expect(parsed.features).not.toContain("telegram");
     } finally {
       await rm(root, { recursive: true, force: true });
     }

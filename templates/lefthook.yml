@@ -5,8 +5,10 @@ pre-commit:
       glob: "*.{ts,tsx,js,jsx,mjs,json,css}"
       run: pnpm exec oxfmt --write {staged_files} && pnpm exec oxlint {staged_files}
       stage_fixed: true
+__IF_SECURITY__
     secrets:
       run: pnpm exec secretlint {staged_files}
+__ENDIF_SECURITY__
 commit-msg:
   commands:
     conventional:

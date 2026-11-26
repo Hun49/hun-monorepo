@@ -10,9 +10,11 @@ describe("health", () => {
   });
 });
 
+__IF_AUTH__
 describe("authorization", () => {
   it("rejects anonymous user listing", async () => {
     const response = await app.request("http://localhost/api/users", {}, env);
     expect(response.status).toBe(401);
   });
 });
+__ENDIF_AUTH__

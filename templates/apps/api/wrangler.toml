@@ -3,24 +3,25 @@ main = "src/index.ts"
 compatibility_date = "2026-08-04"
 compatibility_flags = ["nodejs_compat"]
 
-# Replace placeholder IDs after creating the resources with wrangler:
-#   wrangler d1 create __PROJECT_NAME__-db
-#   wrangler r2 bucket create __PROJECT_NAME__-uploads
-#   wrangler kv namespace create __PROJECT_NAME__-kv
 [[d1_databases]]
 binding = "DB"
 database_name = "__PROJECT_NAME__-db"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "../../packages/db/migrations"
 
+__IF_R2__
 [[r2_buckets]]
 binding = "BUCKET"
 bucket_name = "__PROJECT_NAME__-uploads"
+__ENDIF_R2__
 
+__IF_KV__
 [[kv_namespaces]]
 binding = "KV"
 id = "00000000-0000-0000-0000-000000000000"
+__ENDIF_KV__
 
+__IF_QUEUES__
 [[queues.producers]]
 binding = "QUEUE"
 queue = "__PROJECT_NAME__-jobs"
@@ -28,7 +29,9 @@ queue = "__PROJECT_NAME__-jobs"
 [[queues.consumers]]
 queue = "__PROJECT_NAME__-jobs"
 max_batch_size = 10
+__ENDIF_QUEUES__
 
+__IF_DURABLE__
 [[durable_objects.bindings]]
 name = "COUNTER"
 class_name = "Counter"
@@ -36,11 +39,16 @@ class_name = "Counter"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Counter"]
+__ENDIF_DURABLE__
 
 [vars]
 APP_URL = "http://localhost:5173"
+__IF_AUTH__
 BETTER_AUTH_URL = "http://localhost:8787"
+__ENDIF_AUTH__
+__IF_MOBILE__
 MOBILE_SCHEME = "__PROJECT_NAME__"
+__ENDIF_MOBILE__
 ENVIRONMENT = "local"
 
 [env.staging]
@@ -48,8 +56,12 @@ name = "__PROJECT_NAME__-api-staging"
 
 [env.staging.vars]
 APP_URL = "https://staging.__PROJECT_NAME__.pages.dev"
+__IF_AUTH__
 BETTER_AUTH_URL = "https://__PROJECT_NAME__-api-staging.workers.dev"
+__ENDIF_AUTH__
+__IF_MOBILE__
 MOBILE_SCHEME = "__PROJECT_NAME__"
+__ENDIF_MOBILE__
 ENVIRONMENT = "staging"
 
 [[env.staging.d1_databases]]
@@ -58,14 +70,19 @@ database_name = "__PROJECT_NAME__-db-staging"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "../../packages/db/migrations"
 
+__IF_R2__
 [[env.staging.r2_buckets]]
 binding = "BUCKET"
 bucket_name = "__PROJECT_NAME__-uploads-staging"
+__ENDIF_R2__
 
+__IF_KV__
 [[env.staging.kv_namespaces]]
 binding = "KV"
 id = "00000000-0000-0000-0000-000000000000"
+__ENDIF_KV__
 
+__IF_QUEUES__
 [[env.staging.queues.producers]]
 binding = "QUEUE"
 queue = "__PROJECT_NAME__-jobs-staging"
@@ -73,7 +90,9 @@ queue = "__PROJECT_NAME__-jobs-staging"
 [[env.staging.queues.consumers]]
 queue = "__PROJECT_NAME__-jobs-staging"
 max_batch_size = 10
+__ENDIF_QUEUES__
 
+__IF_DURABLE__
 [[env.staging.durable_objects.bindings]]
 name = "COUNTER"
 class_name = "Counter"
@@ -81,3 +100,4 @@ class_name = "Counter"
 [[env.staging.migrations]]
 tag = "v1"
 new_sqlite_classes = ["Counter"]
+__ENDIF_DURABLE__

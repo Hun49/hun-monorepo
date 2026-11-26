@@ -1,7 +1,9 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
+__IF_AUTH__
 import { requireAuth } from "../middleware/auth.js";
+__ENDIF_AUTH__
 import type { AppEnv } from "../types.js";
 
 const uploadSchema = z.object({
@@ -11,7 +13,9 @@ const uploadSchema = z.object({
 });
 
 export const uploads = new Hono<AppEnv>()
+__IF_AUTH__
   .use("*", requireAuth)
+__ENDIF_AUTH__
   .post("/", zValidator("json", uploadSchema), async (c) => {
     const { key, body, contentType } = c.req.valid("json");
     const bytes = Uint8Array.from(atob(body), (character) => character.charCodeAt(0));
