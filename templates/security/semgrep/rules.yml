@@ -1,0 +1,37 @@
+rules:
+  - id: no-raw-sql-outside-db
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      Raw SQL belongs in packages/db/src/queries.ts. Call a repository function from the route instead.
+    paths:
+      include:
+        - apps/api/src/routes/**/*.ts
+        - apps/api/src/middleware/**/*.ts
+    patterns:
+      - pattern-either:
+          - pattern: $DB.prepare(...)
+          - pattern: $DB.exec(...)
+          - pattern: $DB.batch(...)
+
+  - id: no-console-in-api
+    languages: [typescript]
+    severity: WARNING
+    message: Use the structured logger from apps/api/src/lib/logger.ts instead of console.
+    paths:
+      include:
+        - apps/api/src/**/*.ts
+    pattern-either:
+      - pattern: console.log(...)
+      - pattern: console.error(...)
+
+  - id: no-web-db-import
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: The web app must not import the database package. Fetch through the typed API client.
+    paths:
+      include:
+        - apps/web/src/**/*.ts
+        - apps/web/src/**/*.tsx
+    patterns:
+      - pattern: import ... from "@repo/db..."

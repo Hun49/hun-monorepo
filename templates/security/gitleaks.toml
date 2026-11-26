@@ -1,0 +1,16 @@
+title = "Project gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures and example files contain intentionally fake values"
+paths = [
+  '''\.dev\.vars\.example$''',
+  '''\.env\.example$''',
+  '''docs/recipes/.*''',
+  '''packages/db/seed\.sql$''',
+]
+regexes = [
+  '''00000000-0000-0000-0000-000000000000''',
+]

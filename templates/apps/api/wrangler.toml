@@ -1,0 +1,40 @@
+name = "__PROJECT_NAME__-api"
+main = "src/index.ts"
+compatibility_date = "2026-08-04"
+compatibility_flags = ["nodejs_compat"]
+
+# Replace the placeholder IDs after creating the resources:
+#   npx wrangler d1 create __PROJECT_NAME__-db
+#   npx wrangler r2 bucket create __PROJECT_NAME__-uploads
+[[d1_databases]]
+binding = "DB"
+database_name = "__PROJECT_NAME__-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "../../packages/db/migrations"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "__PROJECT_NAME__-uploads"
+
+[vars]
+APP_URL = "http://localhost:5173"
+BETTER_AUTH_URL = "http://localhost:8787"
+ENVIRONMENT = "local"
+
+[env.staging]
+name = "__PROJECT_NAME__-api-staging"
+
+[env.staging.vars]
+APP_URL = "https://staging.__PROJECT_NAME__.pages.dev"
+BETTER_AUTH_URL = "https://__PROJECT_NAME__-api-staging.workers.dev"
+ENVIRONMENT = "staging"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "__PROJECT_NAME__-db-staging"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "../../packages/db/migrations"
+
+[[env.staging.r2_buckets]]
+binding = "BUCKET"
+bucket_name = "__PROJECT_NAME__-uploads-staging"

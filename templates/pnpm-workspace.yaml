@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  "@biomejs/biome": true
+  "@cloudflare/workerd": true
+  workerd: true
+  esbuild: true
+  lefthook: true

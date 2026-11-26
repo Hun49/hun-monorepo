@@ -1,0 +1,13 @@
+pre-commit:
+  parallel: true
+  commands:
+    format-and-lint:
+      glob: "*.{ts,tsx,js,jsx,json,css,md}"
+      run: pnpm exec biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+    secrets:
+      run: pnpm exec secretlint {staged_files}
+commit-msg:
+  commands:
+    conventional:
+      run: node scripts/check-commit-msg.mjs {1}
