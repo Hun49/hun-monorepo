@@ -1,9 +1,9 @@
-# @hun49/create-hun-monorepo
+# create-hun-monorepo
 
 Scaffold an AI-native TypeScript monorepo with dev, security, deployment and agent instructions already wired up. Free tiers only — no payment card, no Docker.
 
 ```bash
-npx @hun49/create-hun-monorepo my-app
+npx create-hun-monorepo my-app
 ```
 
 ## What you get

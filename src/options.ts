@@ -97,7 +97,7 @@ export const HELP = `
   create-hun-monorepo  Scaffold an AI-native Cloudflare monorepo
 
   Usage:
-    npx @hun49/create-hun-monorepo <project-name> [options]
+    npx create-hun-monorepo <project-name> [options]
 
   Options:
     -y, --yes          Accept all defaults, no prompts
@@ -107,5 +107,5 @@ export const HELP = `
     -h, --help         Show this help
 
   Example:
-    npx @hun49/create-hun-monorepo my-app
+    npx create-hun-monorepo my-app
 `.trim();
