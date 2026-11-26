@@ -1,0 +1,16 @@
+{
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.wrangler/**",
+    "**/.turbo/**",
+    "**/migrations/**",
+    "**/worker-configuration.d.ts",
+    "**/*.md",
+    "**/*.mdx",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.toml",
+    "**/.agents/**",
+    "**/.opencode/**"
+  ]
+}

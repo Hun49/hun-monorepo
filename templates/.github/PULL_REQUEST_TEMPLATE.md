@@ -2,9 +2,15 @@
 
 <!-- One or two sentences. -->
 
-## Why
+## AI workflow evidence
 
-<!-- Link the issue or describe the problem. -->
+- [ ] `antislop-code` and `no-ai-design-slop` skills read
+- [ ] Official docs opened and cited for backend/auth/DB/Cloudflare/Expo work
+
+```text
+Skills read: ...
+Docs read:   ... (exact URLs, or "none — UI-only change")
+```
 
 ## Verification
 
@@ -15,16 +21,15 @@
 - [ ] No secret, token or PII added
 - [ ] Boundaries respected; no silent new dependency
 - [ ] Migration generated and applied locally (or none)
-- [ ] Docs/skill/recipe updated (or none needed)
-- [ ] `security-review` skill checklist completed
+- [ ] Folder `README.md` and relevant skill/recipe updated (or none needed)
+- [ ] `security-review` checklist completed
 
 ```text
 pnpm typecheck: ...
 pnpm lint:       ...
+pnpm format:     ...
 pnpm test:       ...
 pnpm build:      ...
 ```
 
 ## Risks / follow-ups
-
-<!-- Be honest about what was not covered. -->

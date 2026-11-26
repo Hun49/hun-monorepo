@@ -3,9 +3,10 @@ main = "src/index.ts"
 compatibility_date = "2026-08-04"
 compatibility_flags = ["nodejs_compat"]
 
-# Replace the placeholder IDs after creating the resources:
-#   npx wrangler d1 create __PROJECT_NAME__-db
-#   npx wrangler r2 bucket create __PROJECT_NAME__-uploads
+# Replace placeholder IDs after creating the resources with wrangler:
+#   wrangler d1 create __PROJECT_NAME__-db
+#   wrangler r2 bucket create __PROJECT_NAME__-uploads
+#   wrangler kv namespace create __PROJECT_NAME__-kv
 [[d1_databases]]
 binding = "DB"
 database_name = "__PROJECT_NAME__-db"
@@ -16,9 +17,30 @@ migrations_dir = "../../packages/db/migrations"
 binding = "BUCKET"
 bucket_name = "__PROJECT_NAME__-uploads"
 
+[[kv_namespaces]]
+binding = "KV"
+id = "00000000-0000-0000-0000-000000000000"
+
+[[queues.producers]]
+binding = "QUEUE"
+queue = "__PROJECT_NAME__-jobs"
+
+[[queues.consumers]]
+queue = "__PROJECT_NAME__-jobs"
+max_batch_size = 10
+
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "Counter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Counter"]
+
 [vars]
 APP_URL = "http://localhost:5173"
 BETTER_AUTH_URL = "http://localhost:8787"
+MOBILE_SCHEME = "__PROJECT_NAME__"
 ENVIRONMENT = "local"
 
 [env.staging]
@@ -27,6 +49,7 @@ name = "__PROJECT_NAME__-api-staging"
 [env.staging.vars]
 APP_URL = "https://staging.__PROJECT_NAME__.pages.dev"
 BETTER_AUTH_URL = "https://__PROJECT_NAME__-api-staging.workers.dev"
+MOBILE_SCHEME = "__PROJECT_NAME__"
 ENVIRONMENT = "staging"
 
 [[env.staging.d1_databases]]
@@ -38,3 +61,23 @@ migrations_dir = "../../packages/db/migrations"
 [[env.staging.r2_buckets]]
 binding = "BUCKET"
 bucket_name = "__PROJECT_NAME__-uploads-staging"
+
+[[env.staging.kv_namespaces]]
+binding = "KV"
+id = "00000000-0000-0000-0000-000000000000"
+
+[[env.staging.queues.producers]]
+binding = "QUEUE"
+queue = "__PROJECT_NAME__-jobs-staging"
+
+[[env.staging.queues.consumers]]
+queue = "__PROJECT_NAME__-jobs-staging"
+max_batch_size = 10
+
+[[env.staging.durable_objects.bindings]]
+name = "COUNTER"
+class_name = "Counter"
+
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["Counter"]

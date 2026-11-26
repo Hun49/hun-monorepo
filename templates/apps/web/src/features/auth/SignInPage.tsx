@@ -1,52 +1,69 @@
 import { Button, Card, Field, Input } from "@repo/ui";
-import { type FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useForm } from "@tanstack/react-form";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { authClient, signIn } from "../../lib/auth-client.js";
 
 export function SignInPage() {
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    setBusy(true);
-    const data = new FormData(event.currentTarget);
-    const result = await signIn.email({
-      email: String(data.get("email") ?? ""),
-      password: String(data.get("password") ?? ""),
-    });
-    setBusy(false);
-    if (result.error) {
-      setError(result.error.message ?? "Sign in failed");
-      return;
-    }
-    await authClient.getSession();
-    navigate("/users");
-  }
+  const form = useForm({
+    defaultValues: { email: "", password: "" },
+    onSubmit: async ({ value }) => {
+      const result = await signIn.email(value);
+      if (result.error) return;
+      await authClient.getSession();
+      await navigate({ to: "/users" });
+    },
+  });
 
   return (
     <main className="mx-auto max-w-md px-6 py-16">
       <Card>
         <h1 className="text-2xl font-semibold">Sign in</h1>
-        <form className="mt-6 space-y-4" onSubmit={onSubmit}>
-          <Field htmlFor="email" label="Email">
-            <Input autoComplete="email" id="email" name="email" required type="email" />
-          </Field>
-          <Field htmlFor="password" label="Password">
-            <Input
-              autoComplete="current-password"
-              id="password"
-              name="password"
-              required
-              type="password"
-            />
-          </Field>
-          {error ? <p className="text-sm text-rose-400">{error}</p> : null}
-          <Button className="w-full" disabled={busy} type="submit">
-            {busy ? "Signing in…" : "Sign in"}
-          </Button>
+        <form
+          className="mt-6 space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void form.handleSubmit();
+          }}
+        >
+          <form.Field name="email">
+            {(field) => (
+              <Field htmlFor="email" label="Email">
+                <Input
+                  autoComplete="email"
+                  id="email"
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  required
+                  type="email"
+                  value={field.state.value}
+                />
+              </Field>
+            )}
+          </form.Field>
+          <form.Field name="password">
+            {(field) => (
+              <Field htmlFor="password" label="Password">
+                <Input
+                  autoComplete="current-password"
+                  id="password"
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  required
+                  type="password"
+                  value={field.state.value}
+                />
+              </Field>
+            )}
+          </form.Field>
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <Button className="w-full" disabled={isSubmitting} type="submit">
+                {isSubmitting ? "Signing in…" : "Sign in"}
+              </Button>
+            )}
+          </form.Subscribe>
         </form>
         <p className="mt-4 text-sm text-slate-400">
           No account?{" "}

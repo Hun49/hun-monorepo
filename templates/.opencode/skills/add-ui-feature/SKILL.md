@@ -1,38 +1,36 @@
 ---
 name: add-ui-feature
-description: Use when adding or changing a React page, component, form, TanStack Query hook, or Playwright test in apps/web.
+description: Use when adding or changing a React page, TanStack Form, TanStack Table, Zustand state, or a Playwright test in apps/web.
 ---
 
 # Add a UI feature
 
-## Inputs
+## Gate
 
-User-visible behavior, the API endpoint it uses, loading/error/empty states, and accessibility requirements.
+Read `.agents/skills/no-ai-design-slop/SKILL.md` and `.agents/skills/antislop-code/SKILL.md` first. No generic filler, emoji icons, gratuitous cards, or decorative wrappers.
 
 ## Steps
 
-1. Put the page or feature under `apps/web/src/features/<area>/` and register it in `apps/web/src/App.tsx`.
-2. Fetch data with TanStack Query. The query function calls `api` from `apps/web/src/lib/api.ts` — never a hand-written `fetch`.
-3. Validate user input with the Zod schema from `@repo/shared`; show field-level errors.
-4. Use `@repo/ui` primitives for buttons, inputs, labels and cards.
-5. Implement all four states: loading, error, empty, and success.
-6. Accessibility: every input has a visible label, every control is keyboard reachable, errors are announced, and focus is managed after navigation.
-7. Add a Playwright spec under `apps/web/e2e/` covering the flow, including an anonymous redirect when protected.
-8. Keep the component small; extract a hook if data logic grows.
+1. Put the feature under `apps/web/src/features/<name>/` and register it in `apps/web/src/router.tsx` with `createRoute`.
+2. Fetch with TanStack Query using `api` from `src/lib/api.ts` — never hand-written `fetch`.
+3. Forms use TanStack Form; tables use TanStack Table; cross-component UI state uses the Zustand store in `src/store/`.
+4. Validate with Zod schemas from `@repo/shared`; show field-level errors and all states (loading/error/empty/success).
+5. Use `@repo/ui` primitives and `lucide-react` icons. Keep labels, focus and keyboard access correct.
+6. Add a Playwright spec under `apps/web/e2e/`.
 
 ## Verification
 
 ```bash
 pnpm typecheck
 pnpm lint
+pnpm format:check
 pnpm test:e2e
 pnpm build
 ```
 
 ## Common mistakes
 
-- `useEffect` + `fetch` instead of a query hook.
-- An `onClick` on a non-interactive element instead of a button.
-- Missing `aria` labels or error text not associated with its input.
-- Forgetting `credentials: "include"` when adding a new API client.
-- Rendering an array without a stable `key`.
+- React Router or `useEffect` + `fetch` instead of TanStack Router/Query.
+- Emoji used as icons; uncontrolled inputs without labels.
+- Putting server logic in a component instead of the API.
+- Adding a dependency for something Zod or TanStack already does.

@@ -6,18 +6,20 @@
   "author": "__GITHUB_USER__",
   "packageManager": "pnpm@11.21.0",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.14.0"
   },
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write .",
-    "format": "biome format --write .",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix . && oxfmt --write .",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
     "test": "turbo run test",
     "test:e2e": "playwright test --config apps/web/playwright.config.ts",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build",
+    "skills": "npx -y skills install --frozen-lockfile --force",
     "db:generate": "pnpm --filter @repo/db db:generate",
     "db:migrate:local": "wrangler d1 migrations apply __PROJECT_NAME__-db --local --config apps/api/wrangler.toml",
     "db:migrate:remote": "wrangler d1 migrations apply __PROJECT_NAME__-db --remote --config apps/api/wrangler.toml",
@@ -29,11 +31,12 @@
     "deploy:web": "pnpm --filter web deploy"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
-    "@cloudflare/workers-types": "^5.20261123.1",
+    "@cloudflare/workers-types": "^5.20261125.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^24.0.0",
     "lefthook": "^2.2.4",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
     "secretlint": "^14.1.0",
     "turbo": "^2.11.13",
     "typescript": "^5.9.3",

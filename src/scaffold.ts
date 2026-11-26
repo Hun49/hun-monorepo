@@ -73,6 +73,20 @@ export async function scaffold(options: Options): Promise<ScaffoldResult> {
   if (options.install) {
     run("pnpm", ["install"], options.targetDir);
   }
+  if (options.skills && !options.dryRun) {
+    const skillPackages = [
+      "miqdadbadjuber/anti-slop@antislop",
+      "miqdadbadjuber/anti-slop@antislop-code",
+      "mengto/skills@no-ai-design-slop",
+      "better-auth/skills@better-auth-security-best-practices",
+      "openai/skills@security-best-practices",
+      "wshobson/agents@nodejs-backend-patterns",
+      "vercel-labs/agent-skills@vercel-react-best-practices",
+    ];
+    for (const skill of skillPackages) {
+      run("npx", ["-y", "skills", "add", skill, "-p", "-y"], options.targetDir);
+    }
+  }
   if (options.git) {
     run("git", ["add", "-A"], options.targetDir);
     run(

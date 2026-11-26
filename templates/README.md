@@ -1,64 +1,57 @@
 # __PROJECT_NAME__
 
-An AI-native TypeScript monorepo: dev → security → deploy, with an instruction layer for coding agents.
+An AI-native monorepo starter: React + Expo frontends, a Hono/Cloudflare backend, security, CI/CD and an instruction layer for coding agents. Free tiers only — no payment card, no Docker.
 
 ## Stack
 
-| Layer | Choice |
+| Area | Choices |
 |---|---|
-| Web | Vite + React 19 + React Router + TanStack Query + Tailwind 4 (Cloudflare Pages) |
-| API | Hono on Cloudflare Workers with typed RPC |
-| Data | Cloudflare D1 + Drizzle ORM |
-| Auth | Better Auth with the D1 Drizzle adapter |
-| Files | Cloudflare R2 |
-| Quality | Biome, TypeScript strict, Vitest, Playwright, Turborepo |
-| Security | secretlint, gitleaks, semgrep, pnpm audit, Dependabot |
-| AI | `AGENTS.md` + 9 OpenCode skills + read-only reviewer agents |
-
-Everything runs on free tiers with no payment card. No Docker required.
+| Web | React, TanStack Router / Query / Table / Form, Tailwind CSS v4, Vite, Zustand, Zod, lucide-react |
+| Mobile | Expo + React Native, Expo Router, Uniwind |
+| Backend | Hono on Cloudflare Workers |
+| Auth | Better Auth (email/password, Expo client, optional Telegram plugin) |
+| Data | Drizzle ORM + Cloudflare D1, plus R2, KV, Queues and Durable Objects (SQLite) |
+| Monorepo | pnpm workspaces + Turborepo |
+| Quality | oxlint + oxfmt, TypeScript strict, Vitest, Playwright |
+| Deploy | Wrangler, Cloudflare Workers + Pages |
+| Agents | `agent/AGENTS.md`, built-in + installed best-practice skills |
 
 ## Quickstart
 
 ```bash
 pnpm install
-cp .env.example .env          # VITE_API_URL for Vite
-# .dev.vars is generated in apps/api for local Worker secrets
-pnpm db:migrate:local         # local D1 (Miniflare)
-pnpm db:seed:local            # optional demo row
-pnpm dev                      # web :5173, api :8787
-pnpm verify                   # typecheck + lint + test + build
+cp .env.example .env                 # VITE_API_URL for the web app
+pnpm db:migrate:local                # local D1 (Miniflare)
+pnpm dev                             # web :5173, api :8787, Expo
+pnpm verify                          # typecheck + lint + format + test + build
 ```
 
-Open http://localhost:5173. Sign up, then visit `/users` to see the protected route.
+`apps/api/.dev.vars` is generated with a random `BETTER_AUTH_SECRET`. Open http://localhost:5173 to sign up and view a protected page.
 
-## Agent instructions
+## Folder map
 
-**Read `AGENTS.md` first.** It contains the principles, boundaries, required workflow and definition of done. Procedural detail is in `.opencode/skills/`; load the matching skill for the task.
+| Folder | Read this |
+|---|---|
+| `apps/web` | [apps/web/README.md](apps/web/README.md) |
+| `apps/api` | [apps/api/README.md](apps/api/README.md) |
+| `apps/mobile` | [apps/mobile/README.md](apps/mobile/README.md) |
+| `packages/shared` | [packages/shared/README.md](packages/shared/README.md) |
+| `packages/db` | [packages/db/README.md](packages/db/README.md) |
+| `packages/auth` | [packages/auth/README.md](packages/auth/README.md) |
+| `packages/cloud` | [packages/cloud/README.md](packages/cloud/README.md) |
+| `packages/ui` | [packages/ui/README.md](packages/ui/README.md) |
+| `agent` | [agent/README.md](agent/README.md) |
+| `infra` | [infra/README.md](infra/README.md) |
 
-Rule → enforcer mapping lives in `rules/ENFORCEMENT.md`. A rule without an enforcer is not a rule.
+## AI agents
 
-Useful skills:
-
-- `repo-conventions` — start here for any task
-- `add-api-endpoint`, `add-db-table`, `add-ui-feature`, `add-auth-flow`, `add-file-upload`
-- `security-review` — before every PR
-- `deploy-and-rollback`, `fix-failing-ci`
+Read **`agent/AGENTS.md`** before any work. It requires reading the anti-slop skills first, and requires reading official documentation before any backend, auth, database or Cloudflare task — even when you think you already know it. The report must list the skills and doc URLs used.
 
 ## Deploy
 
-1. `npx wrangler login`
-2. Replace the placeholder D1 ids in `apps/api/wrangler.toml` after `wrangler d1 create __PROJECT_NAME__-db` (and `-staging`).
-3. Create the R2 buckets: `wrangler r2 bucket create __PROJECT_NAME__-uploads` (and `-staging`).
-4. Set secrets: `wrangler secret put BETTER_AUTH_SECRET` per environment.
-5. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to GitHub repository secrets, and create `staging` / `production` environments with approval rules.
-6. Push to `main`. See `.github/workflows/deploy.yml` and the `deploy-and-rollback` skill.
-
-## Docs
-
-- `docs/architecture.md` — request flow and boundary rationale
-- `docs/decisions/` — architecture decision records
-- `docs/recipes/` — copy-paste patterns
-
-## License
+1. `npx wrangler login`; replace placeholder D1 ids in `apps/api/wrangler.toml`; create R2 buckets, KV namespace and queue.
+2. `wrangler secret put BETTER_AUTH_SECRET` per environment (plus Telegram secrets if enabled).
+3. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to GitHub secrets and create `staging` / `production` environments.
+4. Push to `main` — see `infra/README.md`.
 
 MIT © __YEAR__ __GITHUB_USER__

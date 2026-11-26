@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "__PROJECT_NAME_TITLE__",
+    "slug": "__PROJECT_NAME__",
+    "scheme": "__PROJECT_NAME__",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

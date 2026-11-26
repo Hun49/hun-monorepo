@@ -7,6 +7,7 @@ export interface Options {
   git: boolean;
   dryRun: boolean;
   yes: boolean;
+  skills: boolean;
 }
 
 export interface ParsedArgs {
@@ -15,6 +16,7 @@ export interface ParsedArgs {
   git?: boolean;
   dryRun?: boolean;
   yes?: boolean;
+  skills?: boolean;
   help?: boolean;
 }
 
@@ -56,6 +58,9 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
       case "--dry-run":
         result.dryRun = true;
         break;
+      case "--skip-skills":
+        result.skills = false;
+        break;
       case "-h":
       case "--help":
         result.help = true;
@@ -90,6 +95,7 @@ export function toOptions(parsed: ParsedArgs, answers: Partial<Options> = {}): O
     git: parsed.git ?? answers.git ?? true,
     dryRun: parsed.dryRun ?? false,
     yes: parsed.yes ?? false,
+    skills: parsed.skills ?? true,
   };
 }
 
@@ -104,6 +110,7 @@ export const HELP = `
     --skip-install     Do not run pnpm install
     --no-git           Do not run git init / initial commit
     --dry-run          List the files that would be created
+    --skip-skills      Do not install external anti-slop/best-practice skills
     -h, --help         Show this help
 
   Example:

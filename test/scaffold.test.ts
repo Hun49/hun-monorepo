@@ -13,11 +13,12 @@ describe("options", () => {
   });
 
   it("parses flags", () => {
-    expect(parseArgs(["demo", "--yes", "--skip-install", "--no-git"])).toEqual({
+    expect(parseArgs(["demo", "--yes", "--skip-install", "--no-git", "--skip-skills"])).toEqual({
       projectName: "demo",
       yes: true,
       install: false,
       git: false,
+      skills: false,
     });
   });
 });
@@ -34,10 +35,15 @@ describe("scaffold", () => {
         git: false,
         dryRun: false,
         yes: true,
+        skills: false,
       });
 
       expect(result.files).toContain("AGENTS.md");
+      expect(result.files).toContain("agent/AGENTS.md");
       expect(result.files).toContain("apps/api/src/index.ts");
+      expect(result.files).toContain("apps/mobile/app/index.tsx");
+      expect(result.files).toContain("packages/auth/src/index.ts");
+      expect(result.files).toContain("packages/cloud/src/durable.ts");
       expect(result.files).toContain(".opencode/skills/add-api-endpoint/SKILL.md");
       expect(await findUnresolvedTokens(targetDir, result.files)).toEqual([]);
 

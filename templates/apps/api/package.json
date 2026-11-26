@@ -12,12 +12,11 @@
     "deploy:staging": "wrangler deploy --env staging"
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "^1.7.28",
     "@hono/zod-validator": "^0.9.1",
+    "@repo/auth": "workspace:*",
+    "@repo/cloud": "workspace:*",
     "@repo/db": "workspace:*",
     "@repo/shared": "workspace:*",
-    "better-auth": "^1.7.28",
-    "drizzle-orm": "^0.45.4",
     "hono": "^4.13.22",
     "zod": "^4.6.7"
   },

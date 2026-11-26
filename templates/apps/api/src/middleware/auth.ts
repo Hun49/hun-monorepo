@@ -1,6 +1,6 @@
+import { createAuth } from "@repo/auth";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
-import { createAuth } from "../lib/auth.js";
 import type { AppEnv } from "../types.js";
 
 export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {

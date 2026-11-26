@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "oxc", "unicorn", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "no-explicit-any": "error",
+    "no-console": "off",
+    "react-in-jsx-scope": "off",
+    "no-unassigned-import": "off",
+    "incompatible-library": "off"
+  },
+  "env": {
+    "builtin": true,
+    "browser": true,
+    "node": true
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.wrangler/**",
+    "**/.turbo/**",
+    "**/migrations/**",
+    "**/worker-configuration.d.ts"
+  ]
+}

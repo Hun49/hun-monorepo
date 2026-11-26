@@ -1,24 +1,32 @@
 # create-hun-monorepo
 
-Scaffold an AI-native TypeScript monorepo with dev, security, deployment and agent instructions already wired up. Free tiers only — no payment card, no Docker.
+Scaffold an AI-native TypeScript monorepo with web + mobile frontends, a Hono/Cloudflare backend, security, CI/CD and an instruction layer that forces agents to follow the stack and read real documentation.
 
 ```bash
 npx create-hun-monorepo my-app
 ```
 
-## What you get
+## Stack
 
-| Layer | Stack |
+| Area | Choices |
 |---|---|
-| Web | Vite + React 19 + React Router + TanStack Query + Tailwind 4 → Cloudflare Pages |
-| API | Hono on Cloudflare Workers with end-to-end typed RPC |
-| Data | Cloudflare D1 + Drizzle ORM, generated migrations |
-| Auth | Better Auth with the D1 Drizzle adapter (email/password + sessions) |
-| Files | Cloudflare R2 with validated uploads |
-| Quality | Biome, strict TypeScript, Vitest + Workers plugin, Playwright, Turborepo |
-| Security | secretlint, gitleaks, semgrep, `pnpm audit`, Dependabot, pre-commit hooks |
-| CI/CD | GitHub Actions → staging + production via Wrangler |
-| AI | `AGENTS.md`, 9 OpenCode skills, 2 read-only review agents, recipes and an enforcement map |
+| Web | React, TanStack Router / Query / Table / Form, Tailwind CSS v4, Vite, Zustand, Zod, lucide-react |
+| Mobile | Expo + React Native, Expo Router, Uniwind (Tailwind v4) |
+| Backend | Hono on Cloudflare Workers |
+| Auth | Better Auth with Expo and optional Telegram plugins |
+| Data | Drizzle + D1, plus R2, KV, Queues, SQLite Durable Objects |
+| Monorepo | pnpm workspaces + Turborepo |
+| Quality | oxlint + oxfmt, TypeScript strict, Vitest, Playwright |
+| Deploy | Wrangler, Workers + Pages |
+| Agents | `agent/AGENTS.md`, built-in skills, installed best-practice skills |
+
+## What the scaffolder does
+
+1. Copies 130+ template files and substitutes the project name.
+2. Runs `pnpm install`.
+3. Installs 7 curated skills with `npx skills add` (anti-slop code + UI, Better Auth security, OpenAI security, Node backend patterns, React best practices, general anti-slop).
+4. Creates `apps/api/.dev.vars` with a random secret.
+5. Initializes git and makes the first commit (hooks run and must pass).
 
 ## Options
 
@@ -26,49 +34,47 @@ npx create-hun-monorepo my-app
 -y, --yes          accept all defaults, no prompts
 --skip-install     do not run pnpm install
 --no-git           do not initialize git or commit
---dry-run          list the files that would be created
+--skip-skills      do not install external skills
+--dry-run          list files that would be created
 -h, --help         show help
 ```
 
-The project name must be lowercase letters, digits and dashes. The target directory must be empty.
+## Generated project layout
+
+```text
+apps/       web, api, mobile — each with a README.md
+packages/   shared, db, auth, cloud, ui — each with a README.md
+agent/      AGENTS.md, enforcement map, recipes, decisions, architecture
+infra/      CI, deploy and security configuration
+```
+
+Root `AGENTS.md` points to `agent/AGENTS.md`. The constitution requires agents to read anti-slop skills before work and official docs before any backend/auth/DB/Cloudflare/Expo task, with both listed in their final report.
 
 ## After scaffolding
 
 ```bash
 cd my-app
-pnpm db:migrate:local   # apply the included migration to local D1
-pnpm dev                # web :5173 + api :8787
-pnpm verify             # typecheck + lint + test + build
+pnpm db:migrate:local
+pnpm dev          # web :5173, api :8787, Expo
+pnpm verify       # typecheck + oxlint + oxfmt + test + build
+pnpm test:e2e
 ```
-
-`apps/api/.dev.vars` is generated with a random `BETTER_AUTH_SECRET`. Before deploying, replace the placeholder D1 ids in `apps/api/wrangler.toml`, create the R2 buckets, set Worker secrets, and add `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` to GitHub.
-
-## The agent contract
-
-The generated `AGENTS.md` is a short constitution: 12 principles, architecture boundaries, a required 6-step workflow, security rules and a definition of done. Detail lives in `.opencode/skills/*/SKILL.md`, loaded on demand. `rules/ENFORCEMENT.md` maps every rule to its enforcer — a rule without an enforcer is not shipped.
 
 ## Develop this CLI
 
 ```bash
 pnpm install
-pnpm build       # tsup → dist/cli.js
+pnpm build
 pnpm typecheck
-pnpm test        # snapshots the generated tree, checks for unresolved tokens
+pnpm test
 node dist/cli.js demo --dry-run
+node dist/cli.js demo --yes --skip-install --skip-skills --no-git
 ```
 
-Templates live in `templates/` and are rendered by token substitution (`__PROJECT_NAME__`, etc.). Add files there; keep tokens in mind.
+Templates live in `templates/`. Tokens such as `__PROJECT_NAME__` are substituted by `src/render.ts`.
 
 ## Publish
 
-```bash
-npm login
-pnpm build && pnpm test
-pnpm publish --access public --provenance --no-git-checks
-```
-
-Tag `vX.Y.Z` to trigger `.github/workflows/release.yml`, which builds, tests and publishes with npm provenance.
-
-## License
+Push a `vX.Y.Z` tag — `.github/workflows/release.yml` builds, tests and publishes with npm provenance.
 
 MIT © 2026 Hun49

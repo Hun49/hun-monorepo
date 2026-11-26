@@ -22,5 +22,5 @@ test("a new user can sign up and see the protected page", async ({ page }) => {
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/users$/);
   await expect(page.getByRole("heading", { name: "Users" })).toBeVisible();
-  await expect(page.locator("li").filter({ hasText: email })).toBeVisible();
+  await expect(page.locator("tr").filter({ hasText: email })).toBeVisible();
 });

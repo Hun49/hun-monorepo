@@ -30,7 +30,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Semgrep
-        run: pnpm dlx semgrep@latest ci --config p/owasp-top-ten --config p/typescript --config security/semgrep/rules.yml
+        run: pnpm dlx semgrep@latest ci --config p/owasp-top-ten --config p/typescript --config infra/security/semgrep/rules.yml
 
   dependencies:
     runs-on: ubuntu-latest

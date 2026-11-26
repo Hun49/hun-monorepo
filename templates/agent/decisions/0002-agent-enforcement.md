@@ -9,7 +9,7 @@ An instruction file alone cannot guarantee agent behavior. Models forget rules, 
 
 ## Decision
 
-Every rule in `AGENTS.md` must name an enforcer in `rules/ENFORCEMENT.md`: an automated check, a required evidence artifact, or a human review gate. Rules without an enforcer are not shipped.
+Every rule in `AGENTS.md` must name an enforcer in `agent/ENFORCEMENT.md`: an automated check, a required evidence artifact, or a human review gate. Rules without an enforcer are not shipped.
 
 ## Consequences
 

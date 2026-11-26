@@ -4,8 +4,11 @@
   "references": [
     { "path": "./apps/api" },
     { "path": "./apps/web" },
+    { "path": "./apps/mobile" },
     { "path": "./packages/db" },
     { "path": "./packages/shared" },
-    { "path": "./packages/ui" }
+    { "path": "./packages/ui" },
+    { "path": "./packages/auth" },
+    { "path": "./packages/cloud" }
   ]
 }
