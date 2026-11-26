@@ -35,3 +35,4 @@ npx wrangler deploy --dry-run --config apps/api/wrangler.toml
 - Adding a provider secret to `wrangler.toml` instead of a Worker secret.
 - Forgetting to add the web origin to `trustedOrigins`, which silently breaks cookies.
 - Assuming a session exists without waiting for `isPending` in the web app.
+- Navigating to a protected page immediately after sign-in/sign-up without calling `authClient.getSession()` first — the client session state can still be stale and `RequireAuth` will bounce you back to sign-in.

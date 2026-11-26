@@ -1,7 +1,7 @@
 import { Button, Card, Field, Input } from "@repo/ui";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { signUp } from "../../lib/auth-client.js";
+import { authClient, signUp } from "../../lib/auth-client.js";
 
 export function SignUpPage() {
   const navigate = useNavigate();
@@ -30,6 +30,7 @@ export function SignUpPage() {
       setError(result.error.message ?? "Sign up failed");
       return;
     }
+    await authClient.getSession();
     navigate("/users");
   }
 
