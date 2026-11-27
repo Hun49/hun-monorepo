@@ -1,4 +1,5 @@
 import { cancel, confirm, intro, isCancel, multiselect, outro, select, text } from "@clack/prompts";
+import { CLOUD_RESOURCES, isWranglerLoggedIn } from "./cloud.js";
 import {
   FEATURE_NAMES,
   normalizeProjectName,
@@ -76,6 +77,26 @@ export async function gatherOptions(parsed: ParsedArgs): Promise<Options> {
       }),
     );
     answers.features = chosen as Feature[];
+  }
+
+  if (parsed.cloudCreate === undefined && isWranglerLoggedIn()) {
+    const create = guard<boolean>(
+      await confirm({
+        message: "Wrangler is logged in. Create Cloudflare resources on this account?",
+        initialValue: false,
+      }),
+    );
+    answers.cloudCreate = create;
+    if (create && parsed.cloudResources === undefined) {
+      answers.cloudResources = guard<string[]>(
+        await multiselect({
+          message: "Which resources should be created?",
+          options: CLOUD_RESOURCES.map((name) => ({ value: name, label: name.toUpperCase() })),
+          initialValues: [...CLOUD_RESOURCES],
+          required: true,
+        }),
+      );
+    }
   }
 
   if (!parsed.yes) {

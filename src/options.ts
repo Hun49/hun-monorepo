@@ -26,6 +26,8 @@ export interface Options {
   skills: boolean;
   target: Target;
   features: Feature[];
+  cloudCreate: boolean;
+  cloudResources: string[];
 }
 
 export interface ParsedArgs {
@@ -37,6 +39,8 @@ export interface ParsedArgs {
   skills?: boolean;
   target?: Target;
   features?: Feature[];
+  cloudCreate?: boolean;
+  cloudResources?: string[];
   help?: boolean;
 }
 
@@ -78,6 +82,16 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     const arg = argv[i] ?? "";
     if (arg.startsWith("--features=")) {
       result.features = parseFeatures(arg.slice("--features=".length));
+    } else if (arg.startsWith("--cloud-resources=")) {
+      const names = arg.slice("--cloud-resources=".length).split(",").map((n) => n.trim());
+      if (names.includes("all")) {
+        result.cloudResources = ["d1", "r2", "kv", "queue"];
+      } else {
+        const invalid = names.filter((n) => !["d1", "r2", "kv", "queue"].includes(n));
+        if (invalid.length) throw new CliError(`Unknown cloud resource: ${invalid.join(", ")}`);
+        result.cloudResources = names;
+      }
+      result.cloudCreate = true;
     } else {
       switch (arg) {
         case "-y":
@@ -95,6 +109,9 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
           break;
         case "--skip-skills":
           result.skills = false;
+          break;
+        case "--create-cloud":
+          result.cloudCreate = true;
           break;
         case "--web":
           result.target = "web";
@@ -143,6 +160,8 @@ export function toOptions(parsed: ParsedArgs, answers: Partial<Options> = {}): O
     skills: parsed.skills ?? true,
     target,
     features,
+    cloudCreate: parsed.cloudCreate ?? answers.cloudCreate ?? false,
+    cloudResources: parsed.cloudResources ?? answers.cloudResources ?? ["d1", "r2", "kv", "queue"],
   };
 }
 
@@ -161,6 +180,8 @@ export const HELP = `
     --features=a,b     comma list from: ${FEATURE_NAMES.join(", ")}
                        e.g. --features=auth,r2,durable,e2e
                        mobile forces "auth"; telegram requires "auth"
+    --create-cloud     create Cloudflare resources if wrangler is logged in
+    --cloud-resources=a,b  d1,r2,kv,queue or "all" (default: all)
 
   Other:
     -y, --yes          accept all defaults, no prompts

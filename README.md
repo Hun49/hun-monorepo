@@ -25,8 +25,9 @@ npx create-hun-monorepo my-app
 1. Copies 130+ template files and substitutes the project name.
 2. Runs `pnpm install`.
 3. Installs 7 curated skills with `npx skills add` (anti-slop code + UI, Better Auth security, OpenAI security, Node backend patterns, React best practices, general anti-slop).
-4. Creates `apps/api/.dev.vars` with a random secret.
-5. Initializes git and makes the first commit (hooks run and must pass).
+4. Creates `apps/api/.dev.vars` with a random secret and `.env` files pointed at `:8787`.
+5. If Wrangler is logged in, asks whether to create D1/R2/KV/Queue resources (default: all selected) and writes real IDs into `wrangler.toml`.
+6. Initializes git and makes the first commit (hooks run and must pass).
 
 ## Options
 
@@ -39,6 +40,8 @@ Interactive prompts ask for the platform and features. CI/non-interactive usage:
 --features=a,b     comma list from: auth, r2, kv, queues, durable,
                    telegram, e2e, security, deploy
                    (default: all; mobile forces auth; telegram needs auth)
+--create-cloud     create Cloudflare resources if wrangler is logged in
+--cloud-resources=a,b  d1,r2,kv,queue or "all" (default: all)
 
 -y, --yes          accept all defaults, no prompts
 --skip-install     do not run pnpm install

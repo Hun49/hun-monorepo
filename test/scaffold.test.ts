@@ -38,6 +38,8 @@ describe("scaffold", () => {
         skills: false,
         target: "both",
         features: ["auth", "r2", "kv", "queues", "durable", "telegram", "e2e", "security", "deploy"],
+        cloudCreate: false,
+        cloudResources: ["d1", "r2", "kv", "queue"],
       });
 
       expect(result.files).toContain("AGENTS.md");
@@ -51,6 +53,8 @@ describe("scaffold", () => {
 
       const pkg = JSON.parse(await readFile(join(targetDir, "package.json"), "utf8"));
       expect(pkg.name).toBe("test-app");
+      expect(await readFile(join(targetDir, ".env"), "utf8")).toContain("VITE_API_URL");
+      expect(await readFile(join(targetDir, "apps", "mobile", ".env"), "utf8")).toContain("EXPO_PUBLIC_API_URL");
       const vars = await readFile(join(targetDir, "apps", "api", ".dev.vars"), "utf8");
       expect(vars).toMatch(/^BETTER_AUTH_SECRET="[\w-]{40,}"$/m);
       expect(await readFile(join(targetDir, "packages/db/migrations/meta/_journal.json"), "utf8")).toContain("0000");
@@ -72,6 +76,8 @@ describe("scaffold", () => {
         skills: false,
         target: "web",
         features: ["auth", "r2", "e2e", "security", "deploy"],
+        cloudCreate: false,
+        cloudResources: ["d1", "r2", "kv", "queue"],
       });
       expect(webOnly.files.some((file) => file.startsWith("apps/mobile/"))).toBe(false);
       expect(webOnly.files).toContain("packages/cloud/src/r2.ts");
@@ -88,6 +94,8 @@ describe("scaffold", () => {
         skills: false,
         target: "mobile",
         features: ["auth", "durable", "security"],
+        cloudCreate: false,
+        cloudResources: ["d1", "r2", "kv", "queue"],
       });
       expect(mobileOnly.files.some((file) => file.startsWith("apps/web/"))).toBe(false);
       expect(mobileOnly.files).toContain("apps/mobile/app/index.tsx");

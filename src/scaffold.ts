@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { setupCloudResources } from "./cloud.js";
 import type { Flags } from "./render.js";
 import type { Options } from "./options.js";
 import { copyTemplate, fileExists } from "./render.js";
@@ -11,6 +12,7 @@ import { findUnresolvedTokens } from "./verify.js";
 export interface ScaffoldResult {
   files: string[];
   targetDir: string;
+  cloudResults: { label: string; ok: boolean; detail: string }[];
 }
 
 export function templateRoot(): string {
@@ -109,7 +111,7 @@ export async function scaffold(options: Options): Promise<ScaffoldResult> {
   });
 
   if (options.dryRun) {
-    return { files, targetDir: options.targetDir };
+    return { files, targetDir: options.targetDir, cloudResults: [] };
   }
 
   const unresolved = await findUnresolvedTokens(options.targetDir, files);
@@ -128,6 +130,27 @@ export async function scaffold(options: Options): Promise<ScaffoldResult> {
   if (options.install) {
     run("pnpm", ["install"], options.targetDir);
   }
+  if (!options.dryRun) {
+    await writeFile(
+      join(options.targetDir, ".env"),
+      `VITE_API_URL="http://localhost:8787"\n`,
+      "utf8",
+    );
+    if (flags.MOBILE) {
+      await mkdir(join(options.targetDir, "apps", "mobile"), { recursive: true });
+      await writeFile(
+        join(options.targetDir, "apps", "mobile", ".env"),
+        `EXPO_PUBLIC_API_URL="http://localhost:8787"\n`,
+        "utf8",
+      );
+    }
+  }
+
+  let cloudResults: Awaited<ReturnType<typeof setupCloudResources>> = [];
+  if (options.cloudCreate && !options.dryRun) {
+    cloudResults = await setupCloudResources(options);
+  }
+
   if (options.skills && !options.dryRun) {
     const skillPackages = [
       "miqdadbadjuber/anti-slop@antislop",
@@ -151,5 +174,5 @@ export async function scaffold(options: Options): Promise<ScaffoldResult> {
     );
   }
 
-  return { files, targetDir: options.targetDir };
+  return { files, targetDir: options.targetDir, cloudResults };
 }

@@ -1,6 +1,6 @@
 {
   "name": "create-hun-monorepo",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "AI-native, zero-cost TypeScript monorepo scaffolder: Hono + D1 + Drizzle + Better Auth + Vite + Cloudflare + agent skills.",
   "license": "MIT",
   "author": "Hun49",

@@ -17,7 +17,7 @@ async function main(): Promise<void> {
   }
 
   const options = parsed.yes ? toOptions(parsed) : await gatherOptions(parsed);
-  const { files, targetDir } = await scaffold(options);
+  const { files, targetDir, cloudResults } = await scaffold(options);
 
   if (options.dryRun) {
     console.log(cyan(`Would create ${files.length} files in ${targetDir}:`));
@@ -26,6 +26,12 @@ async function main(): Promise<void> {
   }
 
   console.log(green(`\nCreated ${files.length} files in ${targetDir}`));
+  if (cloudResults.length > 0) {
+    console.log(bold("\nCloudflare resources:"));
+    for (const result of cloudResults) {
+      console.log(`  ${result.ok ? green("✓") : red("✗")} ${result.label}: ${result.detail}`);
+    }
+  }
   console.log(bold("\nNext steps:"));
   console.log(`  cd ${options.projectName}`);
   console.log("  pnpm db:migrate:local   # apply D1 migrations locally");
