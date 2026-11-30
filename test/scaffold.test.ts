@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { bindWranglerIds } from "../src/cloud.js";
 import { normalizeProjectName, parseArgs, toOptions } from "../src/options.js";
-import { copyTemplate } from "../src/render.js";
+import { copyTemplate, renderText } from "../src/render.js";
 import { scaffold } from "../src/scaffold.js";
 import { findUnresolvedTokens } from "../src/verify.js";
 
@@ -100,6 +100,9 @@ describe("render", () => {
       expect(written).toContain(".gitignore");
       expect(await readFile(join(dst, "logo.png"))).toEqual(rawPng);
       expect(await readFile(join(dst, ".gitignore"), "utf8")).toBe("node_modules/\n");
+      expect(() => renderText("__IF_UNKNOWN_FLAG__\nhi\n__ENDIF_UNKNOWN_FLAG__\n", {}, {})).toThrow(
+        /Unknown template condition flag/,
+      );
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -288,6 +291,14 @@ describe("scaffold", () => {
         }
         if (!combo.features.includes("auth")) {
           expect(result.files).not.toContain(".agents/skills/add-auth-flow/SKILL.md");
+        }
+        if (combo.target === "web" && combo.features.includes("auth")) {
+          const authSrc = await readFile(join(dir, "packages/auth/src/index.ts"), "utf8");
+          expect(authSrc).toContain("const basePlugins: BetterAuthPlugin[] = [];");
+        }
+        if (combo.target === "mobile" && combo.features.includes("auth")) {
+          const authSrc = await readFile(join(dir, "packages/auth/src/index.ts"), "utf8");
+          expect(authSrc).toContain("const basePlugins: BetterAuthPlugin[] = [expo()];");
         }
         for (const file of result.files.filter((f) => f.endsWith(".json"))) {
           const content = await readFile(join(dir, file), "utf8");

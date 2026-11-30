@@ -42,9 +42,12 @@ export function renderText(input: string, tokens: Tokens, flags: Flags = {}): st
   let previous: string;
   do {
     previous = output;
-    output = output.replace(CONDITION_RE, (_match, name: string, body: string) =>
-      flags[name] === true ? body : "",
-    );
+    output = output.replace(CONDITION_RE, (_match, name: string, body: string) => {
+      if (!Object.hasOwn(flags, name)) {
+        throw new Error(`Unknown template condition flag: __IF_${name}__`);
+      }
+      return flags[name] === true ? body : "";
+    });
   } while (output !== previous);
   return output.replace(/\n{3,}/g, "\n\n");
 }

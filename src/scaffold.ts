@@ -112,6 +112,8 @@ export async function scaffold(options: Options): Promise<ScaffoldResult> {
     KV_QUEUE: has("kv") || has("queues"),
     KV_DURABLE: has("kv") || has("durable"),
     CLOUD_ROUTE: has("kv") || has("queues") || has("durable"),
+    NOT_WEB: options.target === "mobile",
+    NOT_MOBILE: options.target === "web",
     NOT_AUTH: !has("auth"),
     NOT_TELEGRAM: !has("telegram"),
   };
