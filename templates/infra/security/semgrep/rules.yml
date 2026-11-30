@@ -35,3 +35,86 @@ rules:
         - apps/web/src/**/*.tsx
     patterns:
       - pattern: import ... from "@repo/db..."
+
+  - id: no-mobile-db-import
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: The mobile app must not import the database package. Fetch through the typed API client.
+    paths:
+      include:
+        - apps/mobile/app/**/*.ts
+        - apps/mobile/app/**/*.tsx
+        - apps/mobile/src/**/*.ts
+        - apps/mobile/src/**/*.tsx
+    patterns:
+      - pattern: import ... from "@repo/db..."
+
+  - id: no-cross-app-relative-import
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Do not import across workspaces via deep relative paths. Export contracts cleanly via package entrypoints (e.g. "api/rpc" or "@repo/*").
+    paths:
+      include:
+        - apps/**/*.ts
+        - apps/**/*.tsx
+        - packages/**/*.ts
+        - packages/**/*.tsx
+    pattern-regex: from\s+["'](?:\.\./){2,}(?:apps|packages)/
+
+  - id: no-raw-colors-in-ui
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Define colors only in packages/theme/tokens.json (then run pnpm theme:sync). Use semantic utilities such as bg-surface, text-foreground, or text-destructive.
+    paths:
+      include:
+        - apps/web/src/**/*.ts
+        - apps/web/src/**/*.tsx
+        - apps/mobile/app/**/*.ts
+        - apps/mobile/app/**/*.tsx
+        - packages/ui/src/**/*.ts
+        - packages/ui/src/**/*.tsx
+    pattern-regex: "#[0-9a-fA-F]{3,8}\\b|\\b(?:bg|text|border|ring)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]{2,3}\\b"
+
+  - id: no-dangerously-set-inner-html
+    languages: [typescript]
+    severity: ERROR
+    message: Avoid dangerouslySetInnerHTML to prevent XSS; render structured JSX components instead.
+    paths:
+      include:
+        - apps/web/src/**/*.tsx
+        - packages/ui/src/**/*.tsx
+    pattern-regex: dangerouslySetInnerHTML
+
+  - id: no-public-cache-on-api
+    languages: [generic]
+    severity: ERROR
+    message: API and upload responses must not return public Cache-Control headers.
+    paths:
+      include:
+        - apps/api/src/**/*.ts
+    pattern-regex: Cache-Control["']?\s*[,:]\s*["'][^"']*\bpublic\b
+
+  - id: require-zod-validator-in-routes
+    languages: [typescript]
+    severity: ERROR
+    message: Use zValidator("json", schema) and c.req.valid("json") instead of raw c.req.json().
+    paths:
+      include:
+        - apps/api/src/routes/**/*.ts
+    pattern: $C.req.json(...)
+
+  - id: no-lint-or-ts-suppressions
+    languages: [generic]
+    severity: ERROR
+    message: Fix root type and lint errors cleanly instead of suppressing checks.
+    paths:
+      include:
+        - apps/**/*.ts
+        - apps/**/*.tsx
+        - packages/**/*.ts
+        - packages/**/*.tsx
+      exclude:
+        - packages/ui/src/lib/utils.ts
+    pattern-regex: "(?:eslint-disable|oxlint-disable|@ts-ignore|@ts-nocheck|@ts-expect-error)"

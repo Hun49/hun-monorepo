@@ -1,5 +1,5 @@
 import { healthResponseSchema } from "@repo/shared";
-import { Card, Spinner } from "@repo/ui";
+import { Alert, Badge, Card, CardHeader, CardTitle, Spinner } from "@repo/ui";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/api.js";
 
@@ -14,22 +14,23 @@ export function HealthCard() {
 
   return (
     <Card>
-      <h2 className="text-lg font-semibold">API status</h2>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <CardTitle>API status</CardTitle>
+        {data ? (
+          <Badge variant={data.status === "ok" ? "success" : "warning"}>{data.status}</Badge>
+        ) : null}
+      </CardHeader>
       {isPending ? <Spinner /> : null}
-      {isError ? <p className="mt-2 text-rose-400">Could not reach the API.</p> : null}
+      {isError ? <Alert variant="destructive">Could not reach the API.</Alert> : null}
       {data ? (
-        <dl className="mt-3 space-y-1 text-sm text-slate-300">
+        <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <dt>Status</dt>
-            <dd className="font-mono text-emerald-400">{data.status}</dd>
+            <dt className="text-muted-foreground">Database</dt>
+            <dd className="font-mono text-foreground">{data.db ? "connected" : "unavailable"}</dd>
           </div>
           <div className="flex justify-between">
-            <dt>Database</dt>
-            <dd className="font-mono">{data.db ? "connected" : "unavailable"}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt>Request ID</dt>
-            <dd className="font-mono text-xs text-slate-500">{data.requestId}</dd>
+            <dt className="text-muted-foreground">Request ID</dt>
+            <dd className="font-mono text-xs text-muted-foreground">{data.requestId}</dd>
           </div>
         </dl>
       ) : null}

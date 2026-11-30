@@ -4,15 +4,15 @@ React single-page app built with Vite and deployed to Cloudflare Pages.
 
 ## What it uses
 
-- **TanStack Router** — typed routing, file-map defined in `src/router.tsx`
-- **TanStack Query** — server state; queries live under `src/features/*/api.ts`
-- **TanStack Table** — tables, e.g. the users list
-- **TanStack Form** — validated forms
-- **Zustand** — small cross-component UI store in `src/store/`
+- **TanStack Router** — typed lazy routing (`lazyRouteComponent` + error/pending states) in `src/router.tsx`
+- **TanStack Query** — server state and targeted query invalidation
+- **TanStack Table v9** — `createTableHook` + `tableFeatures` + `flexRender` (e.g. `ItemsPage`)
+- **TanStack Form** — validated forms backed by `@repo/shared` Zod schemas
+- **Zustand** — theme preference & UI state in `src/store/`
 - **Zod** — schemas imported from `@repo/shared`
-- **lucide-react** — icons
-- **Tailwind CSS v4** — `@import "tailwindcss"` in `src/styles.css`
-- **@repo/ui** — shared buttons/inputs/cards
+- **lucide-react** — crisp minimalist icons
+- **Tailwind CSS v4 + `@repo/theme`** — Light/Dark semantic tokens synced from `packages/theme/tokens.json` (plus zero-FOUC `public/theme-init.js` and CSP `public/_headers`)
+- **@repo/ui** — shared `shadcn`-compatible primitives
 
 ## Commands
 
@@ -30,10 +30,11 @@ pnpm --filter web deploy   # Cloudflare Pages
 |---|---|
 | Page/feature | `src/features/<name>/` |
 | Route registration | `src/router.tsx` |
-| API call | `src/features/<name>/api.ts` using `hc<AppType>()` from `src/lib/api.ts` |
+| API client | `src/lib/api.ts` using `hc<AppType>()` imported from `"api/rpc"` |
 | Auth client | `src/lib/auth-client.ts` |
 | UI state | `src/store/` (Zustand) |
-| Shared components | `packages/ui` |
+| Shared primitives | `packages/ui` |
+| Theme tokens | `packages/theme/tokens.json` (`pnpm theme:sync`) |
 | e2e test | `e2e/` (Playwright) |
 
-Never hand-write `fetch` with local types — use the typed Hono client. For any non-UI logic, read `agent/AGENTS.md` first.
+Never hand-write `fetch` with local types or use raw colors outside `@repo/theme`. Read `agent/AGENTS.md` and `.agents/skills/` first.

@@ -4,15 +4,29 @@ import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
 const now = sql`(unixepoch() * 1000)`;
 
-export const user = sqliteTable("user", {
+const userColumns = {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   image: text("image"),
+__IF_TELEGRAM__
+  telegramId: text("telegram_id"),
+  telegramUsername: text("telegram_username"),
+  telegramPhoneNumber: text("telegram_phone_number"),
+__ENDIF_TELEGRAM__
   createdAt: timestamp("created_at").notNull().default(now),
   updatedAt: timestamp("updated_at").notNull().default(now),
-});
+};
+
+__IF_TELEGRAM__
+export const user = sqliteTable("user", userColumns, (table) => [
+  index("user_telegram_id_idx").on(table.telegramId),
+]);
+__ENDIF_TELEGRAM__
+__IF_NOT_TELEGRAM__
+export const user = sqliteTable("user", userColumns);
+__ENDIF_NOT_TELEGRAM__
 
 export const session = sqliteTable(
   "session",
@@ -47,19 +61,34 @@ export const account = sqliteTable(
     refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
     scope: text("scope"),
     password: text("password"),
+__IF_TELEGRAM__
+    telegramId: text("telegram_id"),
+    telegramUsername: text("telegram_username"),
+__ENDIF_TELEGRAM__
     createdAt: timestamp("created_at").notNull().default(now),
     updatedAt: timestamp("updated_at").notNull().default(now),
   },
   (table) => [index("account_user_id_idx").on(table.userId)],
 );
 
-export const verification = sqliteTable("verification", {
+export const verification = sqliteTable(
+  "verification",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    createdAt: timestamp("created_at").notNull().default(now),
+    updatedAt: timestamp("updated_at").notNull().default(now),
+  },
+  (table) => [index("verification_identifier_idx").on(table.identifier)],
+);
+
+export const rateLimit = sqliteTable("rate_limit", {
   id: text("id").primaryKey(),
-  identifier: text("identifier").notNull(),
-  value: text("value").notNull(),
-  expiresAt: timestamp("expires_at").notNull(),
-  createdAt: timestamp("created_at").notNull().default(now),
-  updatedAt: timestamp("updated_at").notNull().default(now),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: integer("last_request", { mode: "number" }).notNull(),
 });
 
 export const userRelations = relations(user, ({ many }) => ({

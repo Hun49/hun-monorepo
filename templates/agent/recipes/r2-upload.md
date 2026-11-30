@@ -1,25 +1,12 @@
-# R2 uploads
+# Recipe: Hardened R2 Private Uploads
 
-The bucket is bound as `BUCKET` in `wrangler.toml`. Local development uses Wrangler's local R2; no cloud resource is needed until deploy.
+Follow this flow in `apps/api/src/routes/uploads.ts` and `packages/cloud/src/r2.ts`:
 
-## Key convention
-
-```text
-<user-id>/<yyyy-mm>/<random-uuid>.<ext>
-```
-
-- Build the key on the server from the session user id.
-- Never use the client-supplied filename as a key.
-- Validate with `/^[a-zA-Z0-9/_. -]{1,200}$/`.
-
-## Content types
-
-Allowlist only: `image/png`, `image/jpeg`, `image/webp`, `text/plain`. Add a type only with a validation test.
-
-## Size limit
-
-The request schema caps base64 bodies at 1 MB. If you need larger files, add a presigned direct upload to R2 and validate on the server — do not simply raise the Worker body limit.
-
-## Reading objects
-
-Always handle the `null` return from `BUCKET.get(key)`. Set `Cache-Control` for public reads and never serve user-controlled HTML from the app origin.
+1. **Enforce request ceiling:** Apply Hono `bodyLimit({ maxSize: MAX_UPLOAD_BYTES + 65_536 })` and parse `c.req.parseBody()` (`multipart/form-data`).
+2. **Verify payload bytes, not headers:** Sniff PNG, JPEG, and WEBP magic bytes or run strict `new TextDecoder("utf-8", { fatal: true, ignoreBOM: false })` for plain text. Reject mismatches with `415`.
+3. **Derive server-owned key:** Build `${user.id}/${crypto.randomUUID()}.${ext}` server-side. Never trust client filenames as storage paths.
+4. **Enforce private access on read:** Validate `uploadKeyQuerySchema` (`..` and leading `/` rejected), confirm `key.startsWith(`${user.id}/`)` (`403` otherwise), and serve with:
+   - `Content-Type: <detected>`
+   - `Cache-Control: private, no-store`
+   - `X-Content-Type-Options: nosniff`
+5. **Keep RPC types portable:** `readObject` returns `StoredObject` (`{ body: ArrayBuffer, contentType, etag }`) so Workers `ReadableStream` never leaks into Web/Mobile `api/rpc` builds.

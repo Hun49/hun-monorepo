@@ -1,29 +1,19 @@
-# ADR 0001 — Stack and cost baseline
-
-- **Status:** accepted
-- **Date:** 2026-11-26
+# 0001 — Stack Choices
 
 ## Context
 
-We need a starter for AI-assisted development that can go from local dev to production without a payment card and without vendor-specific paid tiers. The agent must be able to use one consistent stack across every generated project.
+We need one TypeScript monorepo that runs smoothly on free tiers across Web, Mobile, API, auth, relational data, and object/edge storage without Docker or vendor lock-in friction.
 
 ## Decision
 
-- TypeScript monorepo: pnpm workspaces + Turborepo.
-- Web: Vite + React on Cloudflare Pages.
-- API: Hono on Cloudflare Workers with typed RPC.
-- Data: Cloudflare D1 + Drizzle ORM.
-- Auth: Better Auth with the D1 Drizzle adapter.
-- Files: Cloudflare R2.
-- CI/CD: GitHub Actions + Wrangler.
-- Security: secretlint, gitleaks, semgrep, osv-scanner, Dependabot.
+- **Runtime & HTTP:** Hono on Cloudflare Workers with decoupled RPC contract export (`apps/api/src/rpc.ts`).
+- **Database & Migrations:** Drizzle ORM + Cloudflare D1 + SQLite-backed Durable Objects (`new_sqlite_classes` in `wrangler.toml`, supported on Cloudflare Workers free plan).
+- **Auth:** Better Auth (`packages/auth`) with Drizzle D1 adapter, D1-backed `rate_limit` throttling, `session.cookieCache`, and optional Expo / Telegram plugins.
+- **Web:** React + Vite + TanStack Router (`lazyRouteComponent`), TanStack Query, TanStack Form, TanStack Table v9 (`createTableHook`), Zustand, Tailwind CSS v4.
+- **Mobile:** Expo + React Native + Expo Router + Uniwind (`@layer theme` `@variant light` / `@variant dark`).
+- **Styling & UI:** `@repo/theme/tokens.json` (Light/Dark + optional `brand` slot synced via `pnpm theme:sync`) and minimalist `shadcn`-compatible `@repo/ui` primitives.
+- **Quality:** `oxlint`, `oxfmt`, strict `tsc --noEmit`, Vitest (including Miniflare via `@cloudflare/vitest-plugin`), Playwright, Semgrep, secretlint, gitleaks.
 
 ## Consequences
 
-Positive: $0 cost on free tiers; one provider for compute, data and storage; local development needs no Docker; end-to-end types without codegen.
-
-Negative: SQLite semantics instead of Postgres; Worker bundle size limit (3 MB); no Durable Objects (paid); hosted email and error reporting are optional add-ons rather than defaults.
-
-## Alternatives rejected
-
-Fly.io and Railway require a card. Vercel Pro and Durable Objects are paid. Prisma on D1 needs a query engine adapter and adds friction. Next.js on Workers needs `@opennextjs/cloudflare` and a heavier build.
+Every package keeps strict ownership boundaries, zero bundler config sprawl (Tailwind v4 + Uniwind CSS-first), and sub-3 MB compressed Worker artifacts.

@@ -14,6 +14,7 @@ __ENDIF_DURABLE__
 __IF_QUEUES__
 import type { Job } from "@repo/cloud/queue";
 __ENDIF_QUEUES__
+import type { Database } from "@repo/db";
 
 export interface Bindings {
   DB: D1Database;
@@ -40,7 +41,7 @@ __ENDIF_NOT_AUTH__
 __IF_MOBILE__
   MOBILE_SCHEME: string;
 __ENDIF_MOBILE__
-  ENVIRONMENT: string;
+  ENVIRONMENT: "local" | "staging" | "production" | "test";
 __IF_TELEGRAM__
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_BOT_USERNAME?: string;
@@ -57,6 +58,7 @@ __ENDIF_AUTH__
 
 export interface Variables {
   requestId: string;
+  db: Database;
 __IF_AUTH__
   session: Session;
 __ENDIF_AUTH__

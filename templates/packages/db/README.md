@@ -13,7 +13,7 @@ Drizzle ORM schema, queries and generated migrations for Cloudflare D1 (SQLite).
 ## Usage
 
 ```ts
-import { createDb, listUsers, schema } from "@repo/db";
+import { createDb, listUserItems, schema } from "@repo/db";
 const db = createDb(c.env.DB);
 ```
 

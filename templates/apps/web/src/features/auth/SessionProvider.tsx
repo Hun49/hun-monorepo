@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { useSession } from "../../lib/auth-client.js";
 
 type SessionData = ReturnType<typeof useSession>["data"];
@@ -12,7 +12,8 @@ const SessionContext = createContext<SessionState>({ data: null, isPending: true
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const { data, isPending } = useSession();
-  return <SessionContext.Provider value={{ data, isPending }}>{children}</SessionContext.Provider>;
+  const value = useMemo(() => ({ data, isPending }), [data, isPending]);
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 
 export function useAppSession(): SessionState {

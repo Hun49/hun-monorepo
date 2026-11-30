@@ -1,6 +1,6 @@
 {
   "name": "create-hun-monorepo",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "AI-native, zero-cost TypeScript monorepo scaffolder: Hono + D1 + Drizzle + Better Auth + Vite + Cloudflare + agent skills.",
   "license": "MIT",
   "author": "Hun49",
@@ -24,9 +24,12 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsx src/cli.ts",
+    "lint": "oxlint src test",
+    "format": "oxfmt --write src test",
+    "format:check": "oxfmt --check src test",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "prepublishOnly": "pnpm build && pnpm test"
+    "prepublishOnly": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm build && pnpm test"
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",
@@ -34,6 +37,8 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
     "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",

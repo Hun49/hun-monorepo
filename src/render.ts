@@ -1,21 +1,52 @@
-import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
-import { dirname, join, relative } from "node:path";
+import { chmod, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { dirname, extname, join, relative } from "node:path";
 
 export type Tokens = Record<string, string>;
 export type Flags = Record<string, boolean>;
 
 const SKIP_NAMES = new Set([".DS_Store", "Thumbs.db"]);
 const CONDITION_RE = /__IF_([A-Z0-9_]+)__\r?\n([\s\S]*?)__ENDIF_\1__\r?\n?/g;
+const TOKEN_LOOKUP_RE = /__([A-Z][A-Z0-9_]*)__/g;
+
+const BINARY_EXTENSIONS = new Set([
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".gif",
+  ".ico",
+  ".icns",
+  ".woff",
+  ".woff2",
+  ".ttf",
+  ".otf",
+  ".eot",
+  ".pdf",
+  ".zip",
+  ".wasm",
+]);
+
+function mapTemplateFilename(name: string): string {
+  if (name === "_gitignore") return ".gitignore";
+  return name;
+}
+
+export function isBinaryFile(filePath: string): boolean {
+  return BINARY_EXTENSIONS.has(extname(filePath).toLowerCase());
+}
 
 export function renderText(input: string, tokens: Tokens, flags: Flags = {}): string {
-  let output = input;
-  for (const [key, value] of Object.entries(tokens)) {
-    output = output.replaceAll(`__${key}__`, value);
-  }
-  output = output.replace(CONDITION_RE, (_match, name: string, body: string) =>
-    flags[name] === true ? body : "",
+  let output = input.replace(TOKEN_LOOKUP_RE, (match, key: string) =>
+    Object.hasOwn(tokens, key) ? (tokens[key] ?? match) : match,
   );
-  return output;
+  let previous: string;
+  do {
+    previous = output;
+    output = output.replace(CONDITION_RE, (_match, name: string, body: string) =>
+      flags[name] === true ? body : "",
+    );
+  } while (output !== previous);
+  return output.replace(/\n{3,}/g, "\n\n");
 }
 
 export interface CopyOptions {
@@ -38,7 +69,8 @@ export async function copyTemplate(
   for (const entry of entries) {
     if (SKIP_NAMES.has(entry.name)) continue;
     const srcPath = join(source, entry.name);
-    const dstPath = join(destination, renderText(entry.name, tokens, options.flags));
+    const mappedName = mapTemplateFilename(renderText(entry.name, tokens, options.flags));
+    const dstPath = join(destination, mappedName);
     const relPath = relative(base, dstPath);
 
     if (options.shouldSkip?.(relPath)) continue;
@@ -48,16 +80,26 @@ export async function copyTemplate(
       continue;
     }
     if (!entry.isFile()) continue;
-    if (!(await stat(srcPath)).isFile()) continue;
+    const srcStat = await stat(srcPath);
+    if (!srcStat.isFile()) continue;
 
-    const contents = renderText(await readFile(srcPath, "utf8"), tokens, options.flags);
     written.push(relPath);
     if (options.dryRun) continue;
     if (!options.overwrite && (await fileExists(dstPath))) {
       throw new Error(`Refusing to overwrite existing file: ${dstPath}`);
     }
     await mkdir(dirname(dstPath), { recursive: true });
-    await writeFile(dstPath, contents, "utf8");
+
+    if (isBinaryFile(srcPath)) {
+      const buffer = await readFile(srcPath);
+      await writeFile(dstPath, buffer);
+    } else {
+      const contents = renderText(await readFile(srcPath, "utf8"), tokens, options.flags);
+      await writeFile(dstPath, contents, "utf8");
+    }
+    if ((srcStat.mode & 0o111) !== 0) {
+      await chmod(dstPath, srcStat.mode & 0o777);
+    }
   }
   return written;
 }

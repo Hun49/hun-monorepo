@@ -1,9 +1,21 @@
-import { cancel, confirm, intro, isCancel, multiselect, outro, select, text } from "@clack/prompts";
-import { CLOUD_RESOURCES, isWranglerLoggedIn } from "./cloud.js";
 import {
+  cancel,
+  confirm,
+  intro,
+  isCancel,
+  multiselect,
+  outro,
+  select,
+  spinner,
+  text,
+} from "@clack/prompts";
+import { CLOUD_RESOURCES, hasLocalWrangler, isWranglerLoggedIn } from "./cloud.js";
+import {
+  defaultOwner,
   FEATURE_NAMES,
   normalizeProjectName,
   type Feature,
+  type LicenseMode,
   type Options,
   type ParsedArgs,
   type Target,
@@ -79,36 +91,78 @@ export async function gatherOptions(parsed: ParsedArgs): Promise<Options> {
     answers.features = chosen as Feature[];
   }
 
-  if (parsed.cloudCreate === undefined && isWranglerLoggedIn()) {
-    const create = guard<boolean>(
-      await confirm({
-        message: "Wrangler is logged in. Create Cloudflare resources on this account?",
-        initialValue: false,
+  if (parsed.license === undefined) {
+    answers.license = guard<LicenseMode>(
+      await select({
+        message: "Project license / ownership",
+        options: [
+          { value: "mit", label: "Personal / Open Source (MIT)" },
+          { value: "proprietary", label: "Client / Private (Proprietary / Unlicensed)" },
+        ],
+        initialValue: "mit",
       }),
     );
-    answers.cloudCreate = create;
-    if (create && parsed.cloudResources === undefined) {
-      answers.cloudResources = guard<string[]>(
-        await multiselect({
-          message: "Which resources should be created?",
-          options: CLOUD_RESOURCES.map((name) => ({ value: name, label: name.toUpperCase() })),
-          initialValues: [...CLOUD_RESOURCES],
-          required: true,
+  }
+
+  if (parsed.owner === undefined) {
+    const suggested = defaultOwner();
+    const ownerAnswer = guard<string>(
+      await text({
+        message: "Author or client organization name",
+        placeholder: suggested,
+        defaultValue: suggested,
+        validate(value) {
+          if (!value || !value.trim()) return "Owner name is required.";
+          return undefined;
+        },
+      }),
+    );
+    answers.owner = ownerAnswer.trim();
+  }
+
+  if (parsed.cloudCreate === undefined && hasLocalWrangler()) {
+    const check = spinner();
+    check.start("Checking Wrangler authentication…");
+    const loggedIn = isWranglerLoggedIn();
+    check.stop(
+      loggedIn
+        ? "Wrangler is logged in."
+        : "Wrangler is not logged in (skipping auto-provisioning).",
+    );
+    if (loggedIn) {
+      const create = guard<boolean>(
+        await confirm({
+          message: "Create Cloudflare resources on this account?",
+          initialValue: false,
         }),
       );
+      answers.cloudCreate = create;
+      if (create && parsed.cloudResources === undefined) {
+        answers.cloudResources = guard<string[]>(
+          await multiselect({
+            message: "Which resources should be created?",
+            options: CLOUD_RESOURCES.map((name) => ({ value: name, label: name.toUpperCase() })),
+            initialValues: [...CLOUD_RESOURCES],
+            required: true,
+          }),
+        );
+      }
     }
   }
 
-  if (!parsed.yes) {
+  if (parsed.install === undefined) {
     answers.install = guard<boolean>(
       await confirm({ message: "Install dependencies with pnpm?", initialValue: true }),
     );
+  }
+
+  if (parsed.git === undefined) {
     answers.git = guard<boolean>(
       await confirm({ message: "Initialize a git repository?", initialValue: true }),
     );
   }
 
   const options = toOptions(parsed, answers);
-  outro(`Scaffolding ${options.projectName} (${options.target})…`);
+  outro(`Scaffolding ${options.projectName} (${options.target}, ${options.license})…`);
   return options;
 }

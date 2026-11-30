@@ -1,0 +1,3 @@
+{
+  "ignorePatterns": ["**/dist/**", "**/templates/**", "**/coverage/**", "**/*.md", "**/*.yml", "**/*.yaml"]
+}

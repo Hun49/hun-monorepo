@@ -15,22 +15,34 @@ jobs:
     runs-on: ubuntu-latest
     environment: staging
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      - name: Apply D1 migrations (staging)
+        run: pnpm exec wrangler d1 migrations apply __PROJECT_NAME__-db-staging --remote --env staging --config apps/api/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - run: pnpm --filter api deploy:staging
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - run: pnpm --filter web build && pnpm deploy:web
+__IF_WEB__
+      - run: pnpm --filter web build && pnpm deploy:web -- --project-name=__PROJECT_NAME__-staging --branch=main
         env:
+          VITE_API_URL: https://__PROJECT_NAME__-api-staging.workers.dev
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+__ENDIF_WEB__
+      - name: Smoke check staging API
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 https://__PROJECT_NAME__-api-staging.workers.dev/health
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 https://__PROJECT_NAME__-api-staging.workers.dev/api/health
 
   production:
     if: github.event_name == 'push'
@@ -38,16 +50,26 @@ jobs:
     environment: production
     needs: []
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
-      - name: Preflight Worker size
-        run: pnpm exec wrangler deploy --dry-run --config apps/api/wrangler.toml
+      - name: Preflight Worker size (< 3 MB compressed)
+        run: |
+          pnpm exec wrangler deploy --dry-run --outdir .wrangler-dist --config apps/api/wrangler.toml
+          gzip_bytes=$(tar -cf - .wrangler-dist | gzip -9 | wc -c)
+          echo "Compressed Worker bundle: ${gzip_bytes} bytes"
+          rm -rf .wrangler-dist
+          test "$gzip_bytes" -lt 3145728
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Apply D1 migrations (production)
+        run: pnpm exec wrangler d1 migrations apply __PROJECT_NAME__-db --remote --config apps/api/wrangler.toml
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -55,7 +77,14 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+__IF_WEB__
       - run: pnpm --filter web build && pnpm deploy:web
         env:
+          VITE_API_URL: https://__PROJECT_NAME__-api.workers.dev
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+__ENDIF_WEB__
+      - name: Smoke check production API
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 https://__PROJECT_NAME__-api.workers.dev/health
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 https://__PROJECT_NAME__-api.workers.dev/api/health

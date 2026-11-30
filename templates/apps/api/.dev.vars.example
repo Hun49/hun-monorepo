@@ -1,3 +1,6 @@
-# Local Worker secrets, read by `wrangler dev` from this directory.
-# Copy to .dev.vars (gitignored). Generate with: openssl rand -base64 32
+# Local Worker vars and secrets, read by `wrangler dev` from this directory.
+# Copy to .dev.vars (gitignored). Generate secret with: openssl rand -base64 32
 BETTER_AUTH_SECRET="replace-with-a-32-byte-random-secret"
+BETTER_AUTH_URL="http://localhost:8787"
+APP_URL="http://localhost:5173"
+ENVIRONMENT="local"

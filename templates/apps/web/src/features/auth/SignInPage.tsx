@@ -1,32 +1,42 @@
-import { Button, Card, Field, Input } from "@repo/ui";
+import { Alert, Button, Card, CardDescription, CardHeader, CardTitle, Field, Input } from "@repo/ui";
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { authClient, signIn } from "../../lib/auth-client.js";
 
 export function SignInPage() {
   const navigate = useNavigate();
+  const [formError, setFormError] = useState<string | null>(null);
 
   const form = useForm({
     defaultValues: { email: "", password: "" },
     onSubmit: async ({ value }) => {
+      setFormError(null);
       const result = await signIn.email(value);
-      if (result.error) return;
+      if (result.error) {
+        setFormError(result.error.message ?? "Invalid email or password.");
+        return;
+      }
       await authClient.getSession();
-      await navigate({ to: "/users" });
+      await navigate({ to: "/items" });
     },
   });
 
   return (
     <main className="mx-auto max-w-md px-6 py-16">
       <Card>
-        <h1 className="text-2xl font-semibold">Sign in</h1>
+        <CardHeader>
+          <CardTitle className="text-xl">Sign in</CardTitle>
+          <CardDescription>Access your workspace with your account credentials.</CardDescription>
+        </CardHeader>
         <form
-          className="mt-6 space-y-4"
+          className="space-y-4"
           onSubmit={(event) => {
             event.preventDefault();
             void form.handleSubmit();
           }}
         >
+          {formError ? <Alert variant="destructive">{formError}</Alert> : null}
           <form.Field name="email">
             {(field) => (
               <Field htmlFor="email" label="Email">
@@ -65,9 +75,9 @@ export function SignInPage() {
             )}
           </form.Subscribe>
         </form>
-        <p className="mt-4 text-sm text-slate-400">
+        <p className="mt-4 text-sm text-muted-foreground">
           No account?{" "}
-          <Link className="text-sky-400" to="/sign-up">
+          <Link className="font-medium text-info hover:underline" to="/sign-up">
             Create one
           </Link>
         </p>

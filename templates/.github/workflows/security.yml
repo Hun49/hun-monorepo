@@ -12,32 +12,28 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   sast:
     runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Semgrep
-        run: pnpm dlx semgrep@latest ci --config p/owasp-top-ten --config p/typescript --config infra/security/semgrep/rules.yml
+        run: semgrep scan --error --metrics=off --config p/owasp-top-ten --config p/typescript --config infra/security/semgrep/rules.yml .
 
   dependencies:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
@@ -47,15 +43,15 @@ jobs:
   migrations:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - name: Reject edits to applied migrations
+      - name: Reject edits or deletions of applied migrations
         run: |
           git fetch origin main --depth=1 2>/dev/null || true
           if git cat-file -e origin/main:packages/db/migrations 2>/dev/null; then
-            changed="$(git diff --name-only origin/main -- packages/db/migrations | grep -v '_journal.json' || true)"
+            changed="$(git diff --name-only --diff-filter=MD origin/main -- packages/db/migrations | grep -v '_journal.json' || true)"
             if [ -n "$changed" ]; then
-              echo "Applied migrations were modified:"; echo "$changed"; exit 1
+              echo "Applied migrations were modified or deleted:"; echo "$changed"; exit 1
             fi
           fi

@@ -1,2 +1,56 @@
 @import "tailwindcss";
 @import "uniwind";
+
+/* BEGIN GENERATED THEME TOKENS */
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: #ffffff;
+      --color-foreground: #18181b;
+      --color-surface: #fafafa;
+      --color-surface-foreground: #18181b;
+      --color-muted: #f4f4f5;
+      --color-muted-foreground: #52525b;
+      --color-accent: #f4f4f5;
+      --color-accent-foreground: #18181b;
+      --color-border: #e4e4e7;
+      --color-input: #e4e4e7;
+      --color-ring: #18181b;
+      --color-brand: #18181b;
+      --color-brand-foreground: #ffffff;
+      --color-destructive: #dc2626;
+      --color-destructive-foreground: #ffffff;
+      --color-success: #16a34a;
+      --color-success-foreground: #ffffff;
+      --color-info: #2563eb;
+      --color-info-foreground: #ffffff;
+      --color-warning: #ca8a04;
+      --color-warning-foreground: #ffffff;
+    }
+
+    @variant dark {
+      --color-background: #141416;
+      --color-foreground: #ffffff;
+      --color-surface: #1c1c1f;
+      --color-surface-foreground: #ffffff;
+      --color-muted: #242428;
+      --color-muted-foreground: #a1a1aa;
+      --color-accent: #242428;
+      --color-accent-foreground: #ffffff;
+      --color-border: #2e2e34;
+      --color-input: #2e2e34;
+      --color-ring: #ffffff;
+      --color-brand: #ffffff;
+      --color-brand-foreground: #141416;
+      --color-destructive: #ef4444;
+      --color-destructive-foreground: #ffffff;
+      --color-success: #22c55e;
+      --color-success-foreground: #09090b;
+      --color-info: #3b82f6;
+      --color-info-foreground: #ffffff;
+      --color-warning: #eab308;
+      --color-warning-foreground: #09090b;
+    }
+  }
+}
+/* END GENERATED THEME TOKENS */

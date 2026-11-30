@@ -8,9 +8,19 @@ export const paginationQuerySchema = z.object({
 export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
 
 export const healthResponseSchema = z.object({
-  status: z.literal("ok"),
+  status: z.enum(["ok", "degraded"]),
   db: z.boolean(),
   requestId: z.string(),
 });
 
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
+
+export const apiErrorSchema = z.object({
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    requestId: z.string(),
+  }),
+});
+
+export type ApiErrorResponse = z.infer<typeof apiErrorSchema>;

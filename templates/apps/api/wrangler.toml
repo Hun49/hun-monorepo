@@ -6,7 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "__PROJECT_NAME__-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "REPLACE_WITH_D1_PROD_ID"
 migrations_dir = "../../packages/db/migrations"
 
 __IF_R2__
@@ -18,7 +18,7 @@ __ENDIF_R2__
 __IF_KV__
 [[kv_namespaces]]
 binding = "KV"
-id = "00000000-0000-0000-0000-000000000000"
+id = "REPLACE_WITH_KV_PROD_ID"
 __ENDIF_KV__
 
 __IF_QUEUES__
@@ -42,14 +42,14 @@ new_sqlite_classes = ["Counter"]
 __ENDIF_DURABLE__
 
 [vars]
-APP_URL = "http://localhost:5173"
+APP_URL = "https://__PROJECT_NAME__.pages.dev"
 __IF_AUTH__
-BETTER_AUTH_URL = "http://localhost:8787"
+BETTER_AUTH_URL = "https://__PROJECT_NAME__-api.workers.dev"
 __ENDIF_AUTH__
 __IF_MOBILE__
 MOBILE_SCHEME = "__PROJECT_NAME__"
 __ENDIF_MOBILE__
-ENVIRONMENT = "local"
+ENVIRONMENT = "production"
 
 [env.staging]
 name = "__PROJECT_NAME__-api-staging"
@@ -67,7 +67,7 @@ ENVIRONMENT = "staging"
 [[env.staging.d1_databases]]
 binding = "DB"
 database_name = "__PROJECT_NAME__-db-staging"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "REPLACE_WITH_D1_STAGING_ID"
 migrations_dir = "../../packages/db/migrations"
 
 __IF_R2__
@@ -79,7 +79,7 @@ __ENDIF_R2__
 __IF_KV__
 [[env.staging.kv_namespaces]]
 binding = "KV"
-id = "00000000-0000-0000-0000-000000000000"
+id = "REPLACE_WITH_KV_STAGING_ID"
 __ENDIF_KV__
 
 __IF_QUEUES__

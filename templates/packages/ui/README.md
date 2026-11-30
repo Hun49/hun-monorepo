@@ -1,7 +1,5 @@
 # @repo/ui
 
-Small shared React components: `Button`, `Input`, `Field`, `Card`, `Spinner`.
+Minimalist `shadcn`-compatible React primitives for `apps/web`: `Button`, `Input`, `Field`, `Card`, `Badge`, `Alert`, `Spinner`, `EmptyState`, `ThemeToggle`, and `cn`.
 
-No data fetching, no app-specific types, no business logic. Import from `@repo/ui` in web and mobile where applicable.
-
-Styling uses Tailwind CSS v4 utility classes. Keep components accessible: visible labels, keyboard-reachable controls, visible focus states.
+Styled strictly via `@repo/theme` semantic tokens (`bg-surface`, `text-foreground`, `text-destructive`, etc.) with zero raw hex values. Keep components accessible (`<output>` for status, `role="alert"` for errors, visible focus rings). No data fetching or app-specific business logic.

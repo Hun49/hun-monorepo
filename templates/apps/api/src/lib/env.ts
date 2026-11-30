@@ -27,11 +27,15 @@ __ENDIF_NOT_AUTH__
 __IF_MOBILE__
   MOBILE_SCHEME: z.string().min(1),
 __ENDIF_MOBILE__
-  ENVIRONMENT: z.string().min(1),
+  ENVIRONMENT: z.enum(["local", "staging", "production", "test"]),
 });
 
+const validatedEnvs = new WeakSet<object>();
+
 export function assertBindings(env: Bindings): void {
+  if (validatedEnvs.has(env)) return;
   if (!bindingsSchema.safeParse(env).success) {
     throw new HTTPException(500, { message: "Invalid server configuration" });
   }
+  validatedEnvs.add(env);
 }

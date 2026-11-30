@@ -15,8 +15,8 @@ On the server:
 ```ts
 .get("/", zValidator("query", paginationQuerySchema), async (c) => {
   const { limit, offset } = c.req.valid("query");
-  const data = await listUsers(createDb(c.env.DB), limit, offset);
-  return c.json(listUsersResponseSchema.parse({ data }));
+  const data = await listUserItems(c.get("db"), user.id, limit, offset);
+  return c.json(listItemsResponseSchema.parse({ data }));
 });
 ```
 

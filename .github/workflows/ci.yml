@@ -13,15 +13,58 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
           version: 11.21.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
       - run: pnpm test
+      - name: Check packed tarball contents
+        run: |
+          rm -f /tmp/create-hun-monorepo-*.tgz
+          pnpm pack --pack-destination /tmp >/dev/null
+          ls -lh /tmp/create-hun-monorepo-*.tgz
+          tar -tzf /tmp/create-hun-monorepo-*.tgz | grep -q "package/templates/_gitignore"
+          tar -tzf /tmp/create-hun-monorepo-*.tgz | grep -q "package/templates/.agents/skills/anti-hack/SKILL.md"
+          rm -f /tmp/create-hun-monorepo-*.tgz
+
+  scaffold-matrix:
+    needs: verify
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: all-features
+            flags: --both --client --owner "Acme Corp"
+          - name: web-minimal
+            flags: --web --features=auth,r2
+          - name: mobile-durable
+            flags: --mobile --features=auth,durable,security
+          - name: web-no-auth-e2e
+            flags: --web --features=kv,e2e,security
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Scaffold ${{ matrix.name }} and run pnpm verify
+        run: |
+          cd /tmp
+          node "${{ github.workspace }}/dist/cli.js" "${{ matrix.name }}" --yes ${{ matrix.flags }}
+          cd "${{ matrix.name }}"
+          pnpm verify

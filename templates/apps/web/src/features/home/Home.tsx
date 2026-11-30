@@ -6,20 +6,26 @@ import { HealthCard } from "../health/HealthCard.js";
 export function Home() {
   return (
     <main className="mx-auto max-w-2xl space-y-8 px-6 py-16">
-      <div>
-        <h1 className="text-4xl font-bold tracking-tight">__PROJECT_NAME_TITLE__</h1>
-        <p className="mt-2 text-slate-400">
-          React, Hono, Drizzle and Cloudflare — ready for agents.
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">__PROJECT_NAME_TITLE__</h1>
+        <p className="text-sm text-muted-foreground">
+          Minimalist React, Hono, Drizzle and Cloudflare starter.
         </p>
       </div>
       <HealthCard />
-      <nav className="flex gap-4 text-sm text-sky-400">
 __IF_AUTH__
-        <Link to="/sign-in">Sign in</Link>
-        <Link to="/sign-up">Create account</Link>
-        <Link to="/users">Users (protected)</Link>
-__ENDIF_AUTH__
+      <nav className="flex gap-4 text-sm font-medium text-info">
+        <Link className="hover:underline" to="/sign-in">
+          Sign in
+        </Link>
+        <Link className="hover:underline" to="/sign-up">
+          Create account
+        </Link>
+        <Link className="hover:underline" to="/items">
+          My items (protected)
+        </Link>
       </nav>
+__ENDIF_AUTH__
     </main>
   );
 }

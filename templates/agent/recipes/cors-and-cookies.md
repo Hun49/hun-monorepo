@@ -1,40 +1,14 @@
-# CORS and cookies
+# Recipe: CORS, Trusted Origins & Session Cookies
 
-The web app and the API are different origins (Pages and Workers). Both sides must agree.
+All cross-origin rules live in two places and read from validated Worker `Env`:
 
-## API side
+1. **Hono CORS (`apps/api/src/app.ts`):**
+   - Production & staging allow only the normalized origin from `c.env.APP_URL`.
+   - `http://localhost:*` and `http://127.0.0.1:*` are allowed only when `ENVIRONMENT === "local" | "test"`.
+   - Set `credentials: true` and expose `X-Request-Id`.
+2. **Better Auth (`packages/auth/src/index.ts`):**
+   - `trustedOrigins` mirrors `APP_URL` and gates local origins on `ENVIRONMENT === "local" | "test"`.
+   - `rateLimit` uses `storage: "database"` backed by Drizzle's `rate_limit` table so limits hold across Worker isolates.
+   - `session.cookieCache` reduces repeated D1 session lookups while honoring `BETTER_AUTH_SECRET` and enabled platform clients securely.
 
-`apps/api/src/app.ts` uses an explicit allowlist derived from `APP_URL` and allows localhost:5173 for development:
-
-```ts
-app.use(
-  "/api/*",
-  cors({
-    origin: (origin, c) => origin ?? c.env.APP_URL,
-    credentials: true,
-    allowHeaders: ["Content-Type", "Authorization", "Cookie", "X-Request-Id"],
-    exposeHeaders: ["Set-Cookie", "X-Request-Id"],
-  }),
-);
-```
-
-The origin guard rejects any `Origin` header not in the allowlist. Never replace it with `*`.
-
-## Auth side
-
-`apps/api/src/lib/auth.ts` must list the web origin:
-
-```ts
-trustedOrigins: [env.APP_URL],
-```
-
-## Web side
-
-`apps/web/src/lib/api.ts` passes `credentials: "include"` to `hc()`. The Better Auth client also sends credentials by default.
-
-## Adding a new origin
-
-1. Add the origin to `isAllowedOrigin()` in `apps/api/src/app.ts`.
-2. Add it to `trustedOrigins` in `apps/api/src/lib/auth.ts`.
-3. Set `APP_URL` for the target Worker environment.
-4. Test the sign-in flow from that origin in Playwright.
+Verify cross-origin rules with `apps/api/test/api.test.ts` (`rejects disallowed origins and blocks localhost in production`).
